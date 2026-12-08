@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nouveau mot de passe — Rally</title>
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="manifest" href="./manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Rally">
+  
+</head>
+<body>
+  <div class="auth-card">
+    <div class="logo">
+      <div class="logo-mark"></div>
+      <h1>Rally</h1>
+    </div>
+    <p class="subtitle">Choisissez un nouveau mot de passe.</p>
+
+    <div class="alert" id="alert" role="alert"></div>
+
+    <form id="resetForm" novalidate>
+      <div class="field">
+        <label for="password">Nouveau mot de passe</label>
+        <div class="input-wrap">
+          <input type="password" id="password" placeholder="••••••••" autocomplete="new-password" required />
+        </div>
+      </div>
+      <div class="field">
+        <label for="confirmPw">Confirmer le mot de passe</label>
+        <div class="input-wrap">
+          <input type="password" id="confirmPw" placeholder="••••••••" autocomplete="new-password" required />
+        </div>
+      </div>
+      <button type="submit" class="btn-primary" id="submitBtn">Enregistrer</button>
+    </form>
+
+    <p class="footer-link"><a href="index.html">← Retour à la connexion</a></p>
+  </div>
+
+ <script src="js/security.js"></script>
+<script src="js/api.js"></script>
+<script src="js/reset.js"></script>
+<script src="js/pwa.js"></script> 
+  
+</body>
+</html>

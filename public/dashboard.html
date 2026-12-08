@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FF007F" />
+  <title>Rally — Le mouvement</title>
+  <script src="js/theme.js"></script>
+  <script src="js/ai-models.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/ai.css" />
+  <link rel="stylesheet" href="css/feed.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="manifest" href="./manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Rally">
+  
+</head>
+<body class="feed-body">
+
+  <!-- ===== TOPNAV ===== -->
+  <header class="topnav">
+    <div class="logo">
+      <div class="logo-mark"></div>
+      <h1>Rally</h1>
+    </div>
+
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>
+      </svg>
+      <input type="search" placeholder="Explorer Rally…" aria-label="Recherche" />
+    </div>
+
+    <div class="nav-actions">
+      <button class="icon-btn" aria-label="Notifications">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        <span class="badge">3</span>
+      </button>
+      <div class="avatar-mini" id="userAvatar" title="Mon compte">R</div>
+    </div>
+  </header>
+
+  <!-- ===== FEED ===== -->
+  <!-- ===== FEED ===== -->
+<main class="feed-container panel active" data-panel="home">
+
+  <!-- Stories (inchangé) -->
+  <div class="stories">
+    <div class="story create">
+      <div class="plus">+</div>
+      Créer
+    </div>
+    <div class="story">
+      <div class="story-img one"></div>
+      <div class="story-ring"></div>
+      <div class="story-name">Sarah K.</div>
+    </div>
+    <div class="story">
+      <div class="story-img two"></div>
+      <div class="story-ring"></div>
+      <div class="story-name">Marc D.</div>
+    </div>
+    <div class="story">
+      <div class="story-img three"></div>
+      <div class="story-ring"></div>
+      <div class="story-name">Léa M.</div>
+    </div>
+    <div class="story">
+      <div class="story-img four"></div>
+      <div class="story-ring"></div>
+      <div class="story-name">Team Rally</div>
+    </div>
+  </div>
+
+  <!-- Composer (inchangé) -->
+  <div class="composer">
+    <div class="composer-top">
+      <div class="post-avatar a1" id="composerAvatar">R</div>
+      <input type="text" id="composerInput" placeholder="Quoi de neuf dans le mouvement ?" maxlength="280" />
+    </div>
+    <div class="composer-actions">
+      <div class="composer-media">
+        <button class="media-btn" title="Photo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+          Photo
+        </button>
+        <button class="media-btn" title="Vidéo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 8-6 4 6 4V8z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>
+          Vidéo
+        </button>
+        <button class="media-btn" title="Sondage">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
+          Sondage
+        </button>
+      </div>
+      <button class="btn-publish" id="publishBtn" disabled>Publier</button>
+    </div>
+  </div>
+
+<!-- Pull-to-refresh (apparaît quand on tire vers le bas) -->
+<div class="ptr-indicator" id="ptrIndicator">
+  <div class="ptr-spinner">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+      <path d="M21 3v5h-5"/>
+      <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>
+      <path d="M8 16H3v5"/>
+    </svg>
+  </div>
+  <span class="ptr-text" id="ptrText">Tirer pour actualiser</span>
+</div>
+
+  <!-- ===== POST 1 : Texte + image (Twitter) ===== -->
+  <article class="post">
+    <div class="post-header">
+      <div class="post-avatar a2">SK</div>
+      <div class="post-info">
+        <div class="post-author">
+          Sarah K.
+          <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="m5 12 5 5L20 7"/></svg></span>
+        </div>
+        <div class="post-meta">@sarahk · il y a 12 min</div>
+      </div>
+    </div>
+    <div class="post-content">
+      Le rassemblement de la communauté Rally à Paris était incroyable. Merci à tous les 2000+ membres présents. <span class="tag">#RallyTogether</span> <span class="tag">#Community</span>
+    </div>
+    <div class="post-media">
+      <div class="image-grid single">
+        <div class="image-cell i1"></div>
+      </div>
+    </div>
+    <div class="post-actions">
+      <button class="action-btn" data-action="like">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span class="like-count">342</span>
+      </button>
+      <button class="action-btn" data-action="comment">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        58
+      </button>
+      <button class="action-btn" data-action="share">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></svg>
+        21
+      </button>
+    </div>
+  </article>
+
+  <!-- ===== POST 2 : Vidéo (YouTube) ===== -->
+  <article class="post">
+    <div class="post-header">
+      <div class="post-avatar a3">MD</div>
+      <div class="post-info">
+        <div class="post-author">
+          Marc D.
+          <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="m5 12 5 5L20 7"/></svg></span>
+        </div>
+        <div class="post-meta">@marcd · il y a 1 h</div>
+      </div>
+    </div>
+    <div class="post-content">
+      Nouvelle vidéo. Comment Rally réinvente le networking avec l'IA. Lâchez un commentaire si vous voulez la partie 2.
+    </div>
+    <div class="post-media">
+      <div class="video-thumb v1">
+        <div class="play-btn">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+        <div class="video-duration">12:47</div>
+      </div>
+      <div class="video-meta">
+        <span>45K vues · il y a 1 h</span>
+        <span>4K · HDR</span>
+      </div>
+    </div>
+    <div class="post-actions">
+      <button class="action-btn" data-action="like">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span class="like-count">1.2k</span>
+      </button>
+      <button class="action-btn" data-action="comment">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        134
+      </button>
+      <button class="action-btn" data-action="share">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></svg>
+        89
+      </button>
+    </div>
+  </article>
+
+  <!-- ===== POST 3 : Grille photos (Facebook) ===== -->
+  <article class="post">
+    <div class="post-header">
+      <div class="post-avatar a4">LM</div>
+      <div class="post-info">
+        <div class="post-author">Léa M.</div>
+        <div class="post-meta">@leam · il y a 3 h</div>
+      </div>
+    </div>
+    <div class="post-content">
+      3 jours à Lisbonne avec la team Rally. On revient avec des idées plein la tête.
+    </div>
+    <div class="post-media">
+      <div class="image-grid trio">
+        <div class="image-cell i1"></div>
+        <div class="image-cell i2"></div>
+        <div class="image-cell i3"></div>
+      </div>
+    </div>
+    <div class="post-actions">
+      <button class="action-btn" data-action="like">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span class="like-count">876</span>
+      </button>
+      <button class="action-btn" data-action="comment">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        42
+      </button>
+      <button class="action-btn" data-action="share">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></svg>
+        15
+      </button>
+    </div>
+  </article>
+
+  <!-- ===== POST 4 : Texte seul (Twitter) ===== -->
+  <article class="post">
+    <div class="post-header">
+      <div class="post-avatar a1">TR</div>
+      <div class="post-info">
+        <div class="post-author">
+          Team Rally
+          <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="m5 12 5 5L20 7"/></svg></span>
+        </div>
+        <div class="post-meta">@teamrally · il y a 5 h</div>
+      </div>
+    </div>
+    <div class="post-content">
+      Question du jour : quelle est la fonctionnalité que vous aimeriez voir en premier sur Rally ?
+    </div>
+    <div class="post-poll">
+      <button class="poll-option" data-poll="1">
+        <div class="poll-bar" style="width: 42%"></div>
+        <span class="poll-label">Messagerie vocale</span>
+        <span class="poll-percent">42%</span>
+      </button>
+      <button class="poll-option" data-poll="2">
+        <div class="poll-bar" style="width: 31%"></div>
+        <span class="poll-label">Groupes thématiques</span>
+        <span class="poll-percent">31%</span>
+      </button>
+      <button class="poll-option" data-poll="3">
+        <div class="poll-bar" style="width: 27%"></div>
+        <span class="poll-label">Événements live</span>
+        <span class="poll-percent">27%</span>
+      </button>
+      <div class="poll-total">1 234 votes · 2 jours restants</div>
+    </div>
+    <div class="post-actions">
+      <button class="action-btn" data-action="like">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span class="like-count">2.1k</span>
+      </button>
+      <button class="action-btn" data-action="comment">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        287
+      </button>
+      <button class="action-btn" data-action="share">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></svg>
+        102
+      </button>
+    </div>
+  </article>
+
+  <!-- ===== POST 5 : Musique (carte audio) ===== -->
+  <article class="post">
+    <div class="post-header">
+      <div class="post-avatar a2">JD</div>
+      <div class="post-info">
+        <div class="post-author">Jean D.</div>
+        <div class="post-meta">@jeand · il y a 6 h</div>
+      </div>
+    </div>
+    <div class="post-content">
+      Nouveau son qui tourne en boucle dans les bureaux Rally. À écouter au casque.
+    </div>
+    <div class="post-music">
+      <div class="music-cover" style="background: linear-gradient(135deg, #FF007F, #8A2BE2)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      </div>
+      <div class="music-info">
+        <div class="music-title">Rally Anthem 2025</div>
+        <div class="music-artist">Team Rally · 3:42</div>
+      </div>
+      <button class="music-play" aria-label="Écouter">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+    </div>
+    <div class="post-actions">
+      <button class="action-btn" data-action="like">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span class="like-count">534</span>
+      </button>
+      <button class="action-btn" data-action="comment">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        76
+      </button>
+      <button class="action-btn" data-action="share">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></svg>
+        45
+      </button>
+    </div>
+  </article>
+
+  <!-- ===== POST 6 : Citation ===== -->
+  <article class="post">
+    <div class="post-header">
+      <div class="post-avatar a3">AM</div>
+      <div class="post-info">
+        <div class="post-author">Alice M.</div>
+        <div class="post-meta">@alicem · il y a 8 h</div>
+      </div>
+    </div>
+    <div class="post-content">
+      Le meilleur conseil que j'ai reçu cette année.
+    </div>
+    <div class="post-quote">
+      « Ne construis pas un produit. Construis une communauté qui a besoin de ce produit. »
+      <div class="post-quote-author">— Startup wisdom</div>
+    </div>
+    <div class="post-actions">
+      <button class="action-btn" data-action="like">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span class="like-count">1.5k</span>
+      </button>
+      <button class="action-btn" data-action="comment">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        198
+      </button>
+      <button class="action-btn" data-action="share">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></svg>
+        312
+      </button>
+    </div>
+  </article>
+
+  <!-- ===== POST 7 : 2 photos + vidéo (mix) ===== -->
+  <article class="post">
+    <div class="post-header">
+      <div class="post-avatar a4">NG</div>
+      <div class="post-info">
+        <div class="post-author">
+          Nina G.
+          <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="m5 12 5 5L20 7"/></svg></span>
+        </div>
+        <div class="post-meta">@ninag · hier</div>
+      </div>
+    </div>
+    <div class="post-content">
+      Retour sur le workshop design de samedi. Deux jours intenses avec une équipe en or.
+    </div>
+    <div class="post-media">
+      <div class="image-grid duo">
+        <div class="image-cell i2"></div>
+        <div class="image-cell i3"></div>
+      </div>
+    </div>
+    <div class="post-actions">
+      <button class="action-btn" data-action="like">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span class="like-count">621</span>
+      </button>
+      <button class="action-btn" data-action="comment">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        34
+      </button>
+      <button class="action-btn" data-action="share">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></svg>
+        28
+      </button>
+    </div>
+  </article>
+
+  <!-- ===== POST 8 : Vocal ===== -->
+  <article class="post">
+    <div class="post-header">
+      <div class="post-avatar a1">PK</div>
+      <div class="post-info">
+        <div class="post-author">Paul K.</div>
+        <div class="post-meta">@paulk · hier</div>
+      </div>
+    </div>
+    <div class="post-content">
+      Message vocal rapide pour ceux qui hésitent à rejoindre Rally.
+    </div>
+    <div class="post-voice">
+      <button class="voice-play" aria-label="Écouter le message">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <div class="voice-body">
+        <div class="voice-waveform" data-duration="18">
+          <span style="height:35%"></span><span style="height:65%"></span><span style="height:45%"></span>
+          <span style="height:80%"></span><span style="height:55%"></span><span style="height:70%"></span>
+          <span style="height:40%"></span><span style="height:85%"></span><span style="height:60%"></span>
+          <span style="height:50%"></span><span style="height:75%"></span><span style="height:30%"></span>
+          <span style="height:65%"></span><span style="height:45%"></span><span style="height:80%"></span>
+          <span style="height:55%"></span><span style="height:70%"></span><span style="height:40%"></span>
+          <span style="height:60%"></span><span style="height:50%"></span>
+        </div>
+        <div class="voice-info">
+          <span class="voice-duration">0:18</span>
+          <span>Message vocal</span>
+        </div>
+      </div>
+    </div>
+    <div class="post-actions">
+      <button class="action-btn" data-action="like">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span class="like-count">187</span>
+      </button>
+      <button class="action-btn" data-action="comment">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        23
+      </button>
+      <button class="action-btn" data-action="share">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></svg>
+        12
+      </button>
+    </div>
+  </article>
+
+  <!-- Zone de chargement infini (TikTok/Facebook) -->
+  <div class="feed-loader" id="feedLoader">
+    <div class="feed-loader-spinner"></div>
+    <span>Chargement de nouveaux posts…</span>
+  </div>
+
+  <div class="feed-end" id="feedEnd" style="display:none">
+    <div class="feed-end-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M20 6 9 17l-5-5"/>
+      </svg>
+    </div>
+    <p>Vous êtes à jour. Revenez plus tard.</p>
+  </div>
+</main>
+
+ <!-- ===== PANEL MESSAGES ===== -->
+<section class="panel" data-panel="messages">
+  <div class="msg-header">
+    <h2 class="panel-title" style="margin-bottom:0">Messages</h2>
+    <button class="msg-new-btn" id="msgNewBtn" aria-label="Nouveau message ou IA">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14M5 12h14"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- En ligne maintenant -->
+  <div class="msg-online-section">
+    <div class="msg-online-label">En ligne maintenant</div>
+    <div class="msg-online-list" id="msgOnlineList">
+      <!-- Injecté par JS -->
+    </div>
+  </div>
+
+  <!-- Liste des conversations (humains + IA) -->
+  <div class="msg-list" id="msgList">
+    <!-- Injecté par JS -->
+  </div>
+
+  <!-- État vide -->
+  <div class="msg-empty" id="msgEmpty" style="display:none">
+    <div class="msg-empty-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+    </div>
+    <h3>Aucune conversation</h3>
+    <p>Aucun résultat pour cette recherche.</p>
+  </div>
+
+  <!-- ===== MODAL SÉLECTEUR IA ===== -->
+ <!-- ===== MODAL SÉLECTEUR (style WhatsApp/Facebook) ===== -->
+<div class="ai-picker-overlay" id="aiPickerOverlay">
+  <div class="ai-picker" id="aiPicker">
+    <!-- Header -->
+    <div class="ai-picker-header">
+      <h3>Nouveau message</h3>
+      <button class="ai-picker-close" id="aiPickerClose" aria-label="Fermer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Recherche -->
+    <div class="ai-picker-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>
+      </svg>
+      <input type="search" id="aiPickerSearchInput" placeholder="Rechercher un contact ou une IA…" />
+    </div>
+
+    <!-- Onglets -->
+    <div class="ai-picker-tabs" id="aiPickerTabs">
+      <button class="ai-picker-tab active" data-cat="all">Tous</button>
+      <button class="ai-picker-tab" data-cat="human">Contacts</button>
+      <button class="ai-picker-tab" data-cat="general">IA généralistes</button>
+      <button class="ai-picker-tab" data-cat="image">Images</button>
+      <button class="ai-picker-tab" data-cat="video">Vidéos</button>
+      <button class="ai-picker-tab" data-cat="audio">Audio</button>
+      <button class="ai-picker-tab" data-cat="code">Code</button>
+    </div>
+
+    <!-- Liste -->
+    <div class="ai-picker-list" id="aiPickerGrid"></div>
+  </div>
+</div>
+</section>
+  <!-- ===== PANEL EXPLORE ===== -->
+<section class="panel" data-panel="explore">
+  <h2 class="panel-title">Explorer</h2>
+
+  <!-- Catégories rapides -->
+  <div class="explore-categories">
+    <button class="explore-chip active">🔥 Tous</button>
+    <button class="explore-chip">🎨 Design</button>
+    <button class="explore-chip">💻 Tech</button>
+    <button class="explore-chip">🎵 Musique</button>
+    <button class="explore-chip">⚽ Sport</button>
+    <button class="explore-chip">🍕 Food</button>
+    <button class="explore-chip">🌍 Voyage</button>
+    <button class="explore-chip">🎬 Vidéo</button>
+  </div>
+
+  <!-- Tendances -->
+  <div class="explore-section">
+    <div class="explore-section-header">
+      <div class="explore-section-title">
+        <h4>Tendances cette semaine</h4>
+        <span class="explore-badge-live">LIVE</span>
+      </div>
+      <a href="#" class="explore-section-link">Tout voir</a>
+    </div>
+    <div class="trend-list">
+      <div class="trend-item">
+        <div class="trend-rank">1</div>
+        <div class="trend-content">
+          <div class="trend-tag">#RallyTogether</div>
+          <div class="trend-meta">12.4K posts · +340% cette semaine</div>
+        </div>
+        <div class="trend-spark" aria-hidden="true">
+          <svg viewBox="0 0 60 24" preserveAspectRatio="none"><polyline points="0,18 10,14 20,16 30,8 40,10 50,4 60,6" fill="none" stroke="#16A34A" stroke-width="2"/></svg>
+        </div>
+      </div>
+      <div class="trend-item">
+        <div class="trend-rank">2</div>
+        <div class="trend-content">
+          <div class="trend-tag">#MuntuAI</div>
+          <div class="trend-meta">8.7K posts · +210% cette semaine</div>
+        </div>
+        <div class="trend-spark" aria-hidden="true">
+          <svg viewBox="0 0 60 24" preserveAspectRatio="none"><polyline points="0,20 10,18 20,14 30,10 40,12 50,6 60,4" fill="none" stroke="#16A34A" stroke-width="2"/></svg>
+        </div>
+      </div>
+      <div class="trend-item">
+        <div class="trend-rank">3</div>
+        <div class="trend-content">
+          <div class="trend-tag">#DesignSystem</div>
+          <div class="trend-meta">5.2K posts · +89% cette semaine</div>
+        </div>
+        <div class="trend-spark" aria-hidden="true">
+          <svg viewBox="0 0 60 24" preserveAspectRatio="none"><polyline points="0,16 10,14 20,18 30,12 40,8 50,10 60,2" fill="none" stroke="#16A34A" stroke-width="2"/></svg>
+        </div>
+      </div>
+      <div class="trend-item">
+        <div class="trend-rank">4</div>
+        <div class="trend-content">
+          <div class="trend-tag">#StartupLife</div>
+          <div class="trend-meta">3.9K posts · +45% cette semaine</div>
+        </div>
+        <div class="trend-spark" aria-hidden="true">
+          <svg viewBox="0 0 60 24" preserveAspectRatio="none"><polyline points="0,18 10,16 20,14 30,16 40,12 50,8 60,6" fill="none" stroke="#16A34A" stroke-width="2"/></svg>
+        </div>
+      </div>
+      <div class="trend-item">
+        <div class="trend-rank">5</div>
+        <div class="trend-content">
+          <div class="trend-tag">#Paris</div>
+          <div class="trend-meta">2.1K posts · +22% cette semaine</div>
+        </div>
+        <div class="trend-spark" aria-hidden="true">
+          <svg viewBox="0 0 60 24" preserveAspectRatio="none"><polyline points="0,20 10,18 20,20 30,16 40,14 50,12 60,10" fill="none" stroke="#16A34A" stroke-width="2"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Créateurs à suivre -->
+  <div class="explore-section">
+    <div class="explore-section-header">
+      <div class="explore-section-title">
+        <h4>Créateurs à suivre</h4>
+      </div>
+      <a href="#" class="explore-section-link">Tout voir</a>
+    </div>
+    <div class="creator-carousel">
+      <div class="creator-card">
+        <div class="creator-cover" style="background: linear-gradient(135deg, #FF007F, #FF8C00)"></div>
+        <div class="creator-avatar" style="background: linear-gradient(135deg, #FF007F, #FF8C00)">SK</div>
+        <div class="creator-info">
+          <div class="creator-name">Sarah K. <span class="creator-verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="m5 12 5 5L20 7"/></svg></span></div>
+          <div class="creator-handle">@sarahk · Design</div>
+          <div class="creator-followers">2.4K abonnés</div>
+        </div>
+        <button class="creator-follow">Suivre</button>
+      </div>
+      <div class="creator-card">
+        <div class="creator-cover" style="background: linear-gradient(135deg, #8A2BE2, #00C9FF)"></div>
+        <div class="creator-avatar" style="background: linear-gradient(135deg, #8A2BE2, #00C9FF)">MD</div>
+        <div class="creator-info">
+          <div class="creator-name">Marc D. <span class="creator-verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="m5 12 5 5L20 7"/></svg></span></div>
+          <div class="creator-handle">@marcd · Tech</div>
+          <div class="creator-followers">5.8K abonnés</div>
+        </div>
+        <button class="creator-follow">Suivre</button>
+      </div>
+      <div class="creator-card">
+        <div class="creator-cover" style="background: linear-gradient(135deg, #FF8C00, #FFD700)"></div>
+        <div class="creator-avatar" style="background: linear-gradient(135deg, #FF8C00, #FFD700)">LM</div>
+        <div class="creator-info">
+          <div class="creator-name">Léa M.</div>
+          <div class="creator-handle">@leam · Musique</div>
+          <div class="creator-followers">1.2K abonnés</div>
+        </div>
+        <button class="creator-follow">Suivre</button>
+      </div>
+      <div class="creator-card">
+        <div class="creator-cover" style="background: linear-gradient(135deg, #16A34A, #00C9FF)"></div>
+        <div class="creator-avatar" style="background: linear-gradient(135deg, #16A34A, #00C9FF)">TR</div>
+        <div class="creator-info">
+          <div class="creator-name">Team Rally <span class="creator-verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="m5 12 5 5L20 7"/></svg></span></div>
+          <div class="creator-handle">@teamrally · Officiel</div>
+          <div class="creator-followers">45.2K abonnés</div>
+        </div>
+        <button class="creator-follow">Suivre</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Événements près de vous -->
+  <div class="explore-section">
+    <div class="explore-section-header">
+      <div class="explore-section-title">
+        <h4>Événements près de vous</h4>
+        <span class="explore-badge-new">3 nouveaux</span>
+      </div>
+      <a href="#" class="explore-section-link">Carte</a>
+    </div>
+    <div class="event-list">
+      <div class="event-item">
+        <div class="event-date" style="background: linear-gradient(135deg, #FF007F, #FF8C00)">
+          <span class="event-day">18</span>
+          <span class="event-month">Fév</span>
+        </div>
+        <div class="event-content">
+          <div class="event-title">Meetup Rally Paris</div>
+          <div class="event-meta">
+            <span>🕗 18h00</span>
+            <span>📍 Le Comptoir Général</span>
+            <span>👥 234 inscrits</span>
+          </div>
+        </div>
+        <button class="event-join">Rejoindre</button>
+      </div>
+      <div class="event-item">
+        <div class="event-date" style="background: linear-gradient(135deg, #8A2BE2, #00C9FF)">
+          <span class="event-day">19</span>
+          <span class="event-month">Fév</span>
+        </div>
+        <div class="event-content">
+          <div class="event-title">Workshop IA & Design</div>
+          <div class="event-meta">
+            <span>🕗 14h00</span>
+            <span>📍 Station F</span>
+            <span>👥 87 inscrits</span>
+          </div>
+        </div>
+        <button class="event-join">Rejoindre</button>
+      </div>
+      <div class="event-item">
+        <div class="event-date" style="background: linear-gradient(135deg, #FF8C00, #FFD700)">
+          <span class="event-day">20</span>
+          <span class="event-month">Fév</span>
+        </div>
+        <div class="event-content">
+          <div class="event-title">Rassemblement communautaire</div>
+          <div class="event-meta">
+            <span>🕗 19h00</span>
+            <span>📍 Bordeaux Centre</span>
+            <span>👥 156 inscrits</span>
+          </div>
+        </div>
+        <button class="event-join">Rejoindre</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vidéos tendance -->
+  <div class="explore-section">
+    <div class="explore-section-header">
+      <div class="explore-section-title">
+        <h4>Vidéos tendance</h4>
+        <span class="explore-badge-new">🔥 Hot</span>
+      </div>
+      <a href="#" class="explore-section-link">Tout voir</a>
+    </div>
+    <div class="video-grid">
+      <div class="video-card">
+        <div class="video-card-thumb" style="background-image: url('https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=600&h=340&fit=crop&q=80')">
+          <div class="video-card-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+          <div class="video-card-duration">12:47</div>
+          <div class="video-card-badge">🔥 +340%</div>
+        </div>
+        <div class="video-card-info">
+          <div class="video-card-title">Comment l'IA transforme le networking</div>
+          <div class="video-card-meta">Marc D. · 45K vues</div>
+        </div>
+      </div>
+      <div class="video-card">
+        <div class="video-card-thumb" style="background-image: url('https://images.unsplash.com/photo-1536240478700-b869070f9279?w=600&h=340&fit=crop&q=80')">
+          <div class="video-card-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+          <div class="video-card-duration">8:22</div>
+          <div class="video-card-badge">🔥 +210%</div>
+        </div>
+        <div class="video-card-info">
+          <div class="video-card-title">Design System : les 5 règles d'or</div>
+          <div class="video-card-meta">Sarah K. · 32K vues</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sons viraux -->
+  <div class="explore-section">
+    <div class="explore-section-header">
+      <div class="explore-section-title">
+        <h4>Sons viraux</h4>
+        <span class="explore-badge-new">🎵 Musique</span>
+      </div>
+      <a href="#" class="explore-section-link">Tout voir</a>
+    </div>
+    <div class="sound-list">
+      <div class="sound-item">
+        <div class="sound-cover" style="background: linear-gradient(135deg, #FF007F, #8A2BE2)">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        </div>
+        <div class="sound-info">
+          <div class="sound-title">Rally Anthem 2025</div>
+          <div class="sound-meta">Team Rally · 128K utilisations</div>
+        </div>
+        <button class="sound-play" aria-label="Écouter">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+      </div>
+      <div class="sound-item">
+        <div class="sound-cover" style="background: linear-gradient(135deg, #00C9FF, #8A2BE2)">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        </div>
+        <div class="sound-info">
+          <div class="sound-title">Muntu AI Theme</div>
+          <div class="sound-meta">Muntu · 87K utilisations</div>
+        </div>
+        <button class="sound-play" aria-label="Écouter">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+      </div>
+      <div class="sound-item">
+        <div class="sound-cover" style="background: linear-gradient(135deg, #FF8C00, #FFD700)">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        </div>
+        <div class="sound-info">
+          <div class="sound-title">Paris Vibes</div>
+          <div class="sound-meta">Léa M. · 45K utilisations</div>
+        </div>
+        <button class="sound-play" aria-label="Écouter">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lieux populaires -->
+  <div class="explore-section">
+    <div class="explore-section-header">
+      <div class="explore-section-title">
+        <h4>Lieux populaires</h4>
+      </div>
+      <a href="#" class="explore-section-link">Tout voir</a>
+    </div>
+    <div class="place-grid">
+      <div class="place-card" style="background-image: url('https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=600&h=400&fit=crop&q=80')">
+        <div class="place-overlay"></div>
+        <div class="place-info">
+          <div class="place-name">Paris</div>
+          <div class="place-meta">📍 12.4K posts</div>
+        </div>
+      </div>
+      <div class="place-card" style="background-image: url('https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=600&h=400&fit=crop&q=80')">
+        <div class="place-overlay"></div>
+        <div class="place-info">
+          <div class="place-name">Lisbonne</div>
+          <div class="place-meta">📍 8.7K posts</div>
+        </div>
+      </div>
+      <div class="place-card" style="background-image: url('https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&h=400&fit=crop&q=80')">
+        <div class="place-overlay"></div>
+        <div class="place-info">
+          <div class="place-name">Lyon</div>
+          <div class="place-meta">📍 5.2K posts</div>
+        </div>
+      </div>
+      <div class="place-card" style="background-image: url('https://images.unsplash.com/photo-1506929562872-bb421503ef21?w=600&h=400&fit=crop&q=80')">
+        <div class="place-overlay"></div>
+        <div class="place-info">
+          <div class="place-name">Barcelone</div>
+          <div class="place-meta">📍 4.1K posts</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Suggestions IA -->
+  <div class="explore-section explore-ai-cta">
+    <div class="explore-ai-banner">
+      <div class="explore-ai-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2 L14.5 8.5 L21 11 L14.5 13.5 L12 20 L9.5 13.5 L3 11 L9.5 8.5 Z" fill="currentColor"/>
+          <circle cx="12" cy="11" r="2.5" fill="#fff" stroke="none"/>
+        </svg>
+      </div>
+      <div class="explore-ai-info">
+        <h4>Découvrez avec Muntu AI</h4>
+        <p>Laissez notre IA vous recommander du contenu personnalisé.</p>
+      </div>
+      <button class="explore-ai-btn">Essayer</button>
+    </div>
+  </div>
+</section>
+  
+ <!-- ===== PANEL NOTIFICATIONS ===== -->
+<section class="panel" data-panel="notifs">
+  <div class="notif-header">
+    <h2 class="panel-title" style="margin-bottom:0">Notifications</h2>
+    <button class="notif-mark-all" id="notifMarkAll">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 6 9 17l-5-5"/>
+      </svg>
+      Tout lire
+    </button>
+  </div>
+
+  <!-- Filtres par type -->
+  <div class="notif-filters">
+    <button class="notif-filter active" data-filter="all">
+      Tout <span class="notif-filter-count">12</span>
+    </button>
+    <button class="notif-filter" data-filter="likes">
+      ❤️ Likes <span class="notif-filter-count">5</span>
+    </button>
+    <button class="notif-filter" data-filter="comments">
+      💬 Commentaires <span class="notif-filter-count">3</span>
+    </button>
+    <button class="notif-filter" data-filter="follows">
+      👥 Abonnés <span class="notif-filter-count">2</span>
+    </button>
+    <button class="notif-filter" data-filter="mentions">
+      @ Mentions <span class="notif-filter-count">2</span>
+    </button>
+  </div>
+
+  <!-- AUJOURD'HUI -->
+  <div class="notif-group" data-group="today">
+    <div class="notif-group-title">
+      <span>Aujourd'hui</span>
+      <span class="notif-group-count">5 nouvelles</span>
+    </div>
+
+    <!-- Like sur post -->
+    <div class="notif-card unread" data-type="likes">
+      <div class="notif-avatar-wrap">
+        <div class="notif-avatar" style="background: linear-gradient(135deg, #FF007F, #FF8C00)">SK</div>
+        <div class="notif-type-badge" style="background: linear-gradient(135deg, #FF007F, #FF8C00)">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </div>
+      </div>
+      <div class="notif-body">
+        <div class="notif-text">
+          <strong>Sarah K.</strong> a aimé votre publication
+          <span class="notif-time">· il y a 5 min</span>
+        </div>
+        <div class="notif-preview">
+          <div class="notif-preview-img" style="background-image: url('https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=200&h=200&fit=crop&q=80')"></div>
+          <div class="notif-preview-text">Le rassemblement de la communauté Rally à Paris était incroyable 🔥</div>
+        </div>
+      </div>
+      <span class="notif-dot"></span>
+    </div>
+
+    <!-- Commentaire -->
+    <div class="notif-card unread" data-type="comments">
+      <div class="notif-avatar-wrap">
+        <div class="notif-avatar" style="background: linear-gradient(135deg, #8A2BE2, #00C9FF)">MD</div>
+        <div class="notif-type-badge" style="background: linear-gradient(135deg, #8A2BE2, #00C9FF)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+      </div>
+      <div class="notif-body">
+        <div class="notif-text">
+          <strong>Marc D.</strong> a commenté votre post
+          <span class="notif-time">· il y a 20 min</span>
+        </div>
+        <div class="notif-quote">« Excellent point 👏 La communauté va adorer ! »</div>
+      </div>
+      <span class="notif-dot"></span>
+    </div>
+
+    <!-- Follow -->
+    <div class="notif-card unread" data-type="follows">
+      <div class="notif-avatar-wrap">
+        <div class="notif-avatar" style="background: linear-gradient(135deg, #FF8C00, #FFD700)">LM</div>
+        <div class="notif-type-badge" style="background: linear-gradient(135deg, #FF8C00, #FFD700)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+        </div>
+      </div>
+      <div class="notif-body">
+        <div class="notif-text">
+          <strong>Léa M.</strong> a commencé à vous suivre
+          <span class="notif-time">· il y a 1h</span>
+        </div>
+      </div>
+      <button class="notif-action follow-back">Suivre en retour</button>
+    </div>
+
+    <!-- Mention -->
+    <div class="notif-card unread" data-type="mentions">
+      <div class="notif-avatar-wrap">
+        <div class="notif-avatar" style="background: linear-gradient(135deg, #16A34A, #00C9FF)">TR</div>
+        <div class="notif-type-badge" style="background: linear-gradient(135deg, #16A34A, #00C9FF)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/></svg>
+        </div>
+      </div>
+      <div class="notif-body">
+        <div class="notif-text">
+          <strong>Team Rally</strong> vous a mentionné
+          <span class="notif-time">· il y a 2h</span>
+        </div>
+        <div class="notif-quote">« Merci <strong>@vous</strong> pour votre contribution au mouvement Rally ! 🚀 »</div>
+      </div>
+      <span class="notif-dot"></span>
+    </div>
+
+    <!-- Événement -->
+    <div class="notif-card unread" data-type="follows">
+      <div class="notif-avatar-wrap">
+        <div class="notif-avatar" style="background: linear-gradient(135deg, #FF007F, #8A2BE2)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;color:#fff"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        </div>
+        <div class="notif-type-badge" style="background: linear-gradient(135deg, #FF007F, #8A2BE2)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5L20 7"/></svg>
+        </div>
+      </div>
+      <div class="notif-body">
+        <div class="notif-text">
+          <strong>Meetup Rally Paris</strong> commence dans 3 heures
+          <span class="notif-time">· il y a 2h</span>
+        </div>
+        <div class="notif-quote">📍 Le Comptoir Général · 🕗 18h00</div>
+      </div>
+      <button class="notif-action view-event">Voir</button>
+    </div>
+  </div>
+
+  <!-- HIER -->
+  <div class="notif-group" data-group="yesterday">
+    <div class="notif-group-title">
+      <span>Hier</span>
+    </div>
+
+    <div class="notif-card" data-type="likes">
+      <div class="notif-avatar-wrap">
+        <div class="notif-avatar" style="background: linear-gradient(135deg, #FF8C00, #FF007F)">JD</div>
+        <div class="notif-type-badge" style="background: linear-gradient(135deg, #FF007F, #FF8C00)">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </div>
+      </div>
+      <div class="notif-body">
+        <div class="notif-text">
+          <strong>Jean D.</strong> et <strong>87 autres</strong> ont aimé votre publication
+          <span class="notif-time">· hier à 18h42</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="notif-card" data-type="comments">
+      <div class="notif-avatar-wrap">
+        <div class="notif-avatar" style="background: linear-gradient(135deg, #00C9FF, #8A2BE2)">AM</div>
+        <div class="notif-type-badge" style="background: linear-gradient(135deg, #8A2BE2, #00C9FF)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+      </div>
+      <div class="notif-body">
+        <div class="notif-text">
+          <strong>Alice M.</strong> a répondu à votre commentaire
+          <span class="notif-time">· hier à 14h15</span>
+        </div>
+        <div class="notif-quote">« Totalement d'accord avec toi sur le design system 🙌 »</div>
+      </div>
+    </div>
+
+    <div class="notif-card" data-type="follows">
+      <div class="notif-avatar-wrap">
+        <div class="notif-avatar" style="background: linear-gradient(135deg, #16A34A, #FFD700)">PK</div>
+        <div class="notif-type-badge" style="background: linear-gradient(135deg, #16A34A, #FFD700)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+        </div>
+      </div>
+      <div class="notif-body">
+        <div class="notif-text">
+          <strong>Paul K.</strong> et <strong>12 autres</strong> vous ont suivi
+          <span class="notif-time">· hier à 9h30</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CETTE SEMAINE -->
+  <div class="notif-group" data-group="week">
+    <div class="notif-group-title">
+      <span>Cette semaine</span>
+    </div>
+
+    <div class="notif-card" data-type="mentions">
+      <div class="notif-avatar-wrap">
+        <div class="notif-avatar" style="background: linear-gradient(135deg, #8A2BE2, #FF007F)">NG</div>
+        <div class="notif-type-badge" style="background: linear-gradient(135deg, #8A2BE2, #FF007F)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/></svg>
+        </div>
+      </div>
+      <div class="notif-body">
+        <div class="notif-text">
+          <strong>Nina G.</strong> vous a mentionné dans une story
+          <span class="notif-time">· il y a 3 jours</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="notif-card" data-type="likes">
+      <div class="notif-avatar-wrap">
+        <div class="notif-avatar" style="background: linear-gradient(135deg, #FFD700, #FF8C00)">RB</div>
+        <div class="notif-type-badge" style="background: linear-gradient(135deg, #FFD700, #FF8C00)">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </div>
+      </div>
+      <div class="notif-body">
+        <div class="notif-text">
+          <strong>Rally Bot</strong> a aimé votre commentaire
+          <span class="notif-time">· il y a 5 jours</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- État vide (caché par défaut) -->
+  <div class="notif-empty" id="notifEmpty" style="display:none">
+    <div class="notif-empty-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      </svg>
+    </div>
+    <h3>Aucune notification</h3>
+    <p>Vous êtes à jour ! Revenez plus tard pour voir les nouvelles activités.</p>
+  </div>
+</section>
+ <!-- ===== PANEL COMPTE ===== -->
+<section class="panel" data-panel="account">
+  <h2 class="panel-title">Mon compte</h2>
+
+  <!-- Carte profil -->
+  <div class="account-profile">
+    <div class="account-cover"></div>
+    <div class="account-profile-body">
+      <div class="account-avatar-wrap">
+        <div class="account-avatar" id="bigAvatar">R</div>
+        <div class="account-badge-verified" title="Compte vérifié">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="m5 12 5 5L20 7"/></svg>
+        </div>
+      </div>
+      <div class="account-identity">
+        <h3 class="account-name" id="accountName">Membre Rally</h3>
+        <p class="account-handle" id="accountEmail">—</p>
+        <p class="account-bio">Passionné(e) de tech, de design et de communauté. Toujours partant(e) pour un rassemblement ⚡</p>
+        <div class="account-meta">
+          <span>📍 Paris, France</span>
+          <span>🔗 rally.app/membre</span>
+          <span>📅 Membre depuis 2024</span>
+        </div>
+      </div>
+      <div class="account-actions">
+        <button class="btn-outline account-btn" id="editProfileBtn">Modifier</button>
+        <button class="btn-outline account-btn account-btn-danger" id="logoutBtn">Déconnexion</button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="account-stats">
+      <div class="stat-item">
+        <span class="stat-value">128</span>
+        <span class="stat-label">Publications</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-value">2.4K</span>
+        <span class="stat-label">Abonnés</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-value">342</span>
+        <span class="stat-label">Abonnements</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-value">Niv. 3</span>
+        <span class="stat-label">Rally Level</span>
+      </div>
+    </div>
+
+    <!-- Barre de progression niveau -->
+    <div class="account-level">
+      <div class="account-level-header">
+        <span>Progression Niveau 3</span>
+        <span>72%</span>
+      </div>
+      <div class="account-level-bar">
+        <div class="account-level-fill" style="width: 72%"></div>
+      </div>
+      <p class="account-level-hint">Encore 280 points pour atteindre le Niveau 4 🏆</p>
+    </div>
+  </div>
+
+  <!-- Badges -->
+  <!-- Apparence -->
+<div class="account-section">
+  <div class="account-section-header">
+    <h4>Apparence</h4>
+  </div>
+
+  <div class="account-row">
+    <div class="account-row-icon" style="background: rgba(138, 43, 226, 0.12); color: #8A2BE2">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+    </div>
+    <div class="account-row-content">
+      <div class="account-row-title">Mode sombre</div>
+      <div class="account-row-sub" id="themeSubtitle">Désactivé · Thème clair actif</div>
+    </div>
+    <label class="theme-switch" aria-label="Basculer le mode sombre">
+      <input type="checkbox" id="darkModeToggle" />
+      <span class="theme-slider"></span>
+    </label>
+  </div>
+
+  <div class="account-row">
+    <div class="account-row-icon" style="background: rgba(255, 140, 0, 0.12); color: #FF8C00">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="5"/>
+        <line x1="12" y1="1" x2="12" y2="3"/>
+        <line x1="12" y1="21" x2="12" y2="23"/>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+        <line x1="1" y1="12" x2="3" y2="12"/>
+        <line x1="21" y1="12" x2="23" y2="12"/>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+      </svg>
+    </div>
+    <div class="account-row-content">
+      <div class="account-row-title">Thème automatique</div>
+      <div class="account-row-sub">Suivre le système (clair/sombre)</div>
+    </div>
+    <label class="theme-switch" aria-label="Thème automatique">
+      <input type="checkbox" id="autoThemeToggle" />
+      <span class="theme-slider"></span>
+    </label>
+  </div>
+</div>
+  <div class="account-section">
+    <div class="account-section-header">
+      <h4>Badges</h4>
+      <a href="#" class="account-section-link">Tout voir</a>
+    </div>
+    <div class="account-badges">
+      <div class="badge-item" title="Early Adopter">
+        <div class="badge-icon" style="background: linear-gradient(135deg, #FF007F, #FF8C00)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <span>Early Adopter</span>
+      </div>
+      <div class="badge-item" title="Community Builder">
+        <div class="badge-icon" style="background: linear-gradient(135deg, #8A2BE2, #00C9FF)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <span>Community</span>
+      </div>
+      <div class="badge-item" title="Top Contributor">
+        <div class="badge-icon" style="background: linear-gradient(135deg, #FFD700, #FF8C00)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 15 9l7 .5-5.5 4.5 2 7-6.5-4-6.5 4 2-7L2 9.5 9 9z"/></svg>
+        </div>
+        <span>Top Contrib.</span>
+      </div>
+      <div class="badge-item" title="Verified">
+        <div class="badge-icon" style="background: linear-gradient(135deg, #16A34A, #00C9FF)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5L20 7"/></svg>
+        </div>
+        <span>Vérifié</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sécurité -->
+  <div class="account-section">
+    <div class="account-section-header">
+      <h4>Sécurité</h4>
+      <span class="account-pill account-pill-green">Protégé</span>
+    </div>
+
+    <div class="account-row">
+      <div class="account-row-icon" style="background: rgba(22, 163, 74, 0.12); color: #16A34A">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <div class="account-row-content">
+        <div class="account-row-title">Mot de passe</div>
+        <div class="account-row-sub">Dernière modification il y a 12 jours</div>
+      </div>
+      <button class="account-row-action">Changer</button>
+    </div>
+
+    <div class="account-row">
+      <div class="account-row-icon" style="background: rgba(138, 43, 226, 0.12); color: #8A2BE2">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+      </div>
+      <div class="account-row-content">
+        <div class="account-row-title">Double authentification (2FA)</div>
+        <div class="account-row-sub">Activée via application d'authentification</div>
+      </div>
+      <span class="account-pill account-pill-green">Active</span>
+    </div>
+
+    <div class="account-row">
+      <div class="account-row-icon" style="background: rgba(255, 140, 0, 0.12); color: #FF8C00">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      </div>
+      <div class="account-row-content">
+        <div class="account-row-title">Sessions actives</div>
+        <div class="account-row-sub">3 appareils connectés</div>
+      </div>
+      <button class="account-row-action">Gérer</button>
+    </div>
+
+    <div class="account-row">
+      <div class="account-row-icon" style="background: rgba(255, 0, 127, 0.12); color: #FF007F">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <div class="account-row-content">
+        <div class="account-row-title">Historique de connexion</div>
+        <div class="account-row-sub">Dernière connexion aujourd'hui à 14h12</div>
+      </div>
+      <button class="account-row-action">Voir</button>
+    </div>
+  </div>
+
+  <!-- Appareils connectés -->
+  <div class="account-section">
+    <div class="account-section-header">
+      <h4>Appareils connectés</h4>
+    </div>
+    <div class="device-item">
+      <div class="device-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      </div>
+      <div class="device-info">
+        <div class="device-name">MacBook Pro · Chrome</div>
+        <div class="device-meta">Paris, France · <span class="device-current">Appareil actuel</span></div>
+      </div>
+      <span class="account-pill account-pill-green">Actif</span>
+    </div>
+    <div class="device-item">
+      <div class="device-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+      </div>
+      <div class="device-info">
+        <div class="device-name">iPhone 15 · Safari</div>
+        <div class="device-meta">Paris, France · il y a 2h</div>
+      </div>
+      <button class="account-row-action">Déconnecter</button>
+    </div>
+    <div class="device-item">
+      <div class="device-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      </div>
+      <div class="device-info">
+        <div class="device-name">Windows · Edge</div>
+        <div class="device-meta">Lyon, France · il y a 3 jours</div>
+      </div>
+      <button class="account-row-action">Déconnecter</button>
+    </div>
+  </div>
+
+  <!-- Abonnement -->
+  <div class="account-section account-subscription">
+    <div class="subscription-banner">
+      <div class="subscription-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </div>
+      <div class="subscription-info">
+        <h4>Rally Premium</h4>
+        <p>Badges exclusifs, analytics avancés et sans publicité.</p>
+      </div>
+      <button class="subscription-btn">Passer Premium</button>
+    </div>
+  </div>
+
+  <!-- Paramètres -->
+  <div class="account-section">
+    <div class="account-section-header">
+      <h4>Paramètres</h4>
+    </div>
+
+    <div class="account-row">
+      <div class="account-row-icon" style="background: rgba(138, 43, 226, 0.12); color: #8A2BE2">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </div>
+      <div class="account-row-content">
+        <div class="account-row-title">Préférences générales</div>
+        <div class="account-row-sub">Langue, thème, notifications</div>
+      </div>
+      <button class="account-row-action">Ouvrir</button>
+    </div>
+
+    <div class="account-row">
+      <div class="account-row-icon" style="background: rgba(0, 201, 255, 0.12); color: #00C9FF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div class="account-row-content">
+        <div class="account-row-title">Confidentialité</div>
+        <div class="account-row-sub">Visibilité, données, publicités</div>
+      </div>
+      <button class="account-row-action">Gérer</button>
+    </div>
+
+    <div class="account-row">
+      <div class="account-row-icon" style="background: rgba(255, 140, 0, 0.12); color: #FF8C00">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+      </div>
+      <div class="account-row-content">
+        <div class="account-row-title">Centre d'aide</div>
+        <div class="account-row-sub">FAQ, support 24/7, contact</div>
+      </div>
+      <button class="account-row-action">Aide</button>
+    </div>
+
+    <div class="account-row account-row-danger">
+      <div class="account-row-icon" style="background: rgba(220, 38, 38, 0.12); color: #DC2626">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      </div>
+      <div class="account-row-content">
+        <div class="account-row-title">Supprimer mon compte</div>
+        <div class="account-row-sub">Action irréversible</div>
+      </div>
+      <button class="account-row-action account-row-action-danger">Supprimer</button>
+    </div>
+  </div>
+
+  <p class="account-footer">Rally v2.4.1 · © 2025 Rally Inc. · Made with ⚡ in Silicon Valley</p>
+</section>
+
+  <!-- ===== BOTTOM NAVBAR ===== -->
+  <nav class="bottom-nav" aria-label="Navigation principale">
+    <button class="nav-item active" data-target="home" aria-label="Accueil">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+      <span>Accueil</span>
+    </button>
+    <button class="nav-item" data-target="messages" aria-label="Messages">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+      <span>Messages</span>
+      <span class="nav-badge">2</span>
+    </button>
+    <button class="nav-item" data-target="explore" aria-label="Explorer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+      </svg>
+      <span>Explorer</span>
+    </button>
+    <button class="nav-item" data-target="notifs" aria-label="Notifications">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      </svg>
+      <span>Notifs</span>
+      <span class="nav-badge">3</span>
+    </button>
+    <button class="nav-item" data-target="account" aria-label="Compte">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+      </svg>
+      <span>Compte</span>
+    </button>
+  </nav>
+
+  <script src="js/security.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/feed.js"></script>
+  <script src="js/ai.js"></script>
+ <script src="js/pwa.js"></script>
+  
+</body>
+</html>

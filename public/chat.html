@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FF007F" />
+  <title>Chat — Rally</title>
+  <script src="js/theme.js"></script>
+  <script src="js/ai-models.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/feed.css" />
+  <link rel="stylesheet" href="css/chat.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="manifest" href="./manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Rally">
+
+</head>
+<body class="chat-body">
+
+  <!-- ===== HEADER CHAT ===== -->
+  <header class="chat-header">
+    <button class="icon-btn back-btn" id="backBtn" aria-label="Retour">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m15 18-6-6 6-6"/>
+      </svg>
+    </button>
+
+    <div class="chat-peer">
+      <div class="post-avatar a1" id="peerAvatar">
+        <img src="" alt="" id="peerAvatarImg" style="display:none;" />
+        <span id="peerAvatarText">SK</span>
+      </div>
+      <div class="peer-info">
+        <div class="peer-name" id="peerName">Sarah K.</div>
+        <div class="peer-status">
+          <span class="status-dot"></span>
+          <span id="peerStatus">En ligne</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-actions">
+      <button class="icon-btn" aria-label="Appel audio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>
+        </svg>
+      </button>
+      <button class="icon-btn" aria-label="Appel vidéo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m22 8-6 4 6 4V8z"/><rect x="2" y="6" width="14" height="12" rx="2"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== FIL DE MESSAGES ===== -->
+  <main class="chat-messages" id="chatMessages">
+    <div class="chat-day">Aujourd'hui</div>
+
+    <!-- Messages texte reçus -->
+    <div class="msg-row received">
+      <div class="bubble">
+        Hey ! Super ton post sur le rassemblement 🔥
+        <div class="bubble-meta">14:02</div>
+      </div>
+    </div>
+
+    <div class="msg-row received">
+      <div class="bubble">
+        Tu viens à l'événement de samedi ?
+        <div class="bubble-meta">14:02</div>
+      </div>
+    </div>
+
+    <!-- Messages texte envoyés -->
+    <div class="msg-row sent">
+      <div class="bubble">
+        Merci Sarah ! 😄 Ouais carrément, j'ai déjà pris ma place.
+        <div class="bubble-meta">14:05 <span class="read-tick">✓✓</span></div>
+      </div>
+    </div>
+
+    <div class="msg-row sent">
+      <div class="bubble">
+        On se retrouve là-bas à 18h ?
+        <div class="bubble-meta">14:05 <span class="read-tick">✓✓</span></div>
+      </div>
+    </div>
+
+    <div class="msg-row received">
+      <div class="bubble">
+        Parfait 🙌 Je t'envoie l'adresse.
+        <div class="bubble-meta">14:07</div>
+      </div>
+    </div>
+
+    <!-- Message vocal reçu -->
+    <div class="msg-row received">
+      <div class="bubble bubble-voice">
+        <button class="voice-play" aria-label="Lire le message vocal">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <div class="voice-body">
+          <div class="voice-waveform" data-duration="12">
+            <span style="height:30%"></span><span style="height:55%"></span><span style="height:80%"></span>
+            <span style="height:45%"></span><span style="height:90%"></span><span style="height:60%"></span>
+            <span style="height:70%"></span><span style="height:40%"></span><span style="height:85%"></span>
+            <span style="height:55%"></span><span style="height:75%"></span><span style="height:35%"></span>
+            <span style="height:60%"></span><span style="height:80%"></span><span style="height:50%"></span>
+            <span style="height:65%"></span><span style="height:30%"></span><span style="height:45%"></span>
+            <span style="height:70%"></span><span style="height:55%"></span>
+          </div>
+          <div class="voice-info">
+            <span class="voice-duration">0:12</span>
+            <span class="voice-timestamp">14:09</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Image unique reçue -->
+    <div class="msg-row received">
+      <div class="bubble bubble-media">
+        <div class="chat-img"></div>
+        <div class="bubble-meta">14:10</div>
+      </div>
+    </div>
+
+    <!-- Message vocal envoyé -->
+    <div class="msg-row sent">
+      <div class="bubble bubble-voice">
+        <button class="voice-play" aria-label="Lire le message vocal">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <div class="voice-body">
+          <div class="voice-waveform" data-duration="8">
+            <span style="height:40%"></span><span style="height:70%"></span><span style="height:50%"></span>
+            <span style="height:85%"></span><span style="height:60%"></span><span style="height:35%"></span>
+            <span style="height:75%"></span><span style="height:55%"></span><span style="height:80%"></span>
+            <span style="height:45%"></span><span style="height:65%"></span><span style="height:50%"></span>
+            <span style="height:70%"></span><span style="height:40%"></span><span style="height:85%"></span>
+          </div>
+          <div class="voice-info">
+            <span class="voice-duration">0:08</span>
+            <span class="voice-timestamp">14:10 <span class="read-tick">✓✓</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grille 2 photos reçue -->
+    <div class="msg-row received">
+      <div class="bubble bubble-gallery">
+        <div class="photo-grid photo-grid-2">
+          <div class="photo-cell" style="background-image: url('https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=500&h=500&fit=crop&q=80')"></div>
+          <div class="photo-cell" style="background-image: url('https://images.unsplash.com/photo-1511578314322-379afb476865?w=500&h=500&fit=crop&q=80')"></div>
+        </div>
+        <div class="bubble-meta">14:11</div>
+      </div>
+    </div>
+
+    <!-- Grille 3 photos envoyée -->
+    <div class="msg-row sent">
+      <div class="bubble bubble-gallery">
+        <div class="photo-grid photo-grid-3">
+          <div class="photo-cell" style="background-image: url('https://images.unsplash.com/photo-1531058020387-3be344556be6?w=600&h=600&fit=crop&q=80')"></div>
+          <div class="photo-cell" style="background-image: url('https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=400&h=400&fit=crop&q=80')"></div>
+          <div class="photo-cell" style="background-image: url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=400&h=400&fit=crop&q=80')"></div>
+        </div>
+        <div class="bubble-meta">14:12 <span class="read-tick">✓✓</span></div>
+      </div>
+    </div>
+
+    <!-- Grille 4 photos reçue avec +N -->
+    <div class="msg-row received">
+      <div class="bubble bubble-gallery">
+        <div class="photo-grid photo-grid-4">
+          <div class="photo-cell" style="background-image: url('https://images.unsplash.com/photo-1511632765486-a01980e01a18?w=400&h=400&fit=crop&q=80')"></div>
+          <div class="photo-cell" style="background-image: url('https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=400&h=400&fit=crop&q=80')"></div>
+          <div class="photo-cell" style="background-image: url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=400&h=400&fit=crop&q=80')"></div>
+          <div class="photo-cell photo-more" data-more="3">
+            <span>+3</span>
+          </div>
+        </div>
+        <div class="bubble-meta">14:13</div>
+      </div>
+    </div>
+
+    <!-- Vidéo reçue -->
+    <div class="msg-row received">
+      <div class="bubble bubble-video">
+        <div class="video-thumb v1">
+          <div class="play-btn">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+          <div class="video-duration">2:34</div>
+        </div>
+        <div class="video-meta">
+          <span>📹 12K vues · 1080p</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vidéo envoyée -->
+    <div class="msg-row sent">
+      <div class="bubble bubble-video">
+        <div class="video-thumb v2">
+          <div class="play-btn">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+          <div class="video-duration">0:45</div>
+        </div>
+        <div class="video-meta">
+          <span>📹 4K · HDR</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Message texte final -->
+    <div class="msg-row sent">
+      <div class="bubble">
+        Top, à samedi ! 🎉
+        <div class="bubble-meta">14:15 <span class="read-tick">✓✓</span></div>
+      </div>
+    </div>
+
+    <!-- Typing indicator -->
+    <div class="msg-row received typing-row" id="typingRow" style="display:none">
+      <div class="bubble typing-bubble">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== BARRE DE SAISIE ===== -->
+  <form class="chat-input-bar" id="chatForm">
+    <button type="button" class="icon-btn input-btn" aria-label="Joindre un fichier">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21.44 11.05 12.25 20.24a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+      </svg>
+    </button>
+
+    <div
+      id="chatInput"
+      class="chat-input-editable"
+      contenteditable="true"
+      role="textbox"
+      aria-multiline="false"
+      aria-label="Écrire un message"
+      data-placeholder="Écrire un message…"
+      spellcheck="false"
+    ></div>
+
+    <button type="button" class="icon-btn input-btn" id="emojiBtn" aria-label="Émoji">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>
+      </svg>
+    </button>
+
+    <button type="submit" class="send-btn" id="sendBtn" disabled aria-label="Envoyer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>
+      </svg>
+    </button>
+  </form>
+
+  <script src="js/security.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/chat.js"></script>
+  <script src="js/pwa.js"></script>
+</body>
+</html>
