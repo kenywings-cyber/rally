@@ -1,7 +1,7 @@
-const CACHE = 'rally-pwa-v4';
+const CACHE = 'rally-pwa-v5';
 const ASSETS = [
   './', './index.html', './dashboard.html', './chat.html', './forgot.html', './reset.html',
-  './css/style.css', './css/feed.css', './css/chat.css', './css/ai.css', './css/onboarding.css',
+  './css/style.css', './css/feed.css', './css/chat.css', './css/ai.css', './css/onboarding.css', './css/pro.css',
   './js/theme.js', './js/security.js', './js/api.js', './js/dashboard.js', './js/feed.js',
   './js/chat.js', './js/ai.js', './js/ai-models.js', './js/onboarding.js', './js/forgot.js', './js/reset.js', './js/pwa.js',
   './assets/icon-192.png', './assets/icon-512.png'
