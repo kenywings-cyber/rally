@@ -1,0 +1,315 @@
+/* =====================================================
+   RALLY — couche "Pro" (v1)
+   Chargée EN DERNIER sur chaque page. Pour revenir à l'ancien
+   style : retirer la ligne <link> vers pro.css, rien d'autre.
+   Principes : surfaces neutres, un seul accent (le magenta Rally),
+   zéro dégradé décoratif, bordures fines, pas d'ombres colorées.
+   ===================================================== */
+
+:root {
+  --accent: #E5287A;
+  --accent-soft: rgba(229, 40, 122, 0.10);
+  --fuchsia: #E5287A;
+  --orange: #E5287A;
+  --violet: #E5287A;
+  --bg: #F6F7F9;
+  --card: #FFFFFF;
+  --surface: #F0F2F5;
+  --text: #0E1116;
+  --muted: #667085;
+  --border: #E6E8EC;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --glass: rgba(255, 255, 255, 0.82);
+  --hair: rgba(16, 24, 40, 0.07);
+}
+
+html.dark {
+  --accent: #FF4D94;
+  --accent-soft: rgba(255, 77, 148, 0.14);
+  --fuchsia: #FF4D94;
+  --orange: #FF4D94;
+  --violet: #FF4D94;
+  --bg: #080C11;
+  --card: #0F151C;
+  --surface: #161D26;
+  --text: #E9EEF4;
+  --muted: #8693A3;
+  --border: rgba(255, 255, 255, 0.07);
+  --shadow: none;
+  --glass: rgba(10, 15, 21, 0.78);
+  --hair: rgba(255, 255, 255, 0.07);
+}
+
+/* ---------- Base ---------- */
+html, body, body.feed-body {
+  background: var(--bg) !important;
+  background-image: none !important;
+  color: var(--text);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.011em;
+}
+
+/* ---------- Barre du haut ---------- */
+.topnav {
+  background: var(--glass) !important;
+  border-bottom: 1px solid var(--hair) !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+}
+.logo h1 {
+  background: none !important;
+  -webkit-text-fill-color: var(--text) !important;
+  color: var(--text) !important;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+/* L'identité : la marque Rally garde ses couleurs d'origine */
+.logo-mark { background: linear-gradient(135deg, #FF2E7E, #FF8C00 55%, #8A2BE2) !important; }
+
+.search-box {
+  background: var(--surface) !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  border-radius: 12px !important;
+}
+.search-box input { background: transparent !important; color: var(--text); }
+.icon-btn { background: transparent !important; box-shadow: none !important; color: var(--text); }
+.avatar-mini {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--hair);
+  box-shadow: none !important;
+  font-weight: 600;
+}
+
+/* ---------- Titres de pages ---------- */
+.panel-title {
+  background: none !important;
+  -webkit-text-fill-color: var(--text) !important;
+  color: var(--text) !important;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+/* ---------- Navigation du bas : pilule flottante en verre ---------- */
+.bottom-nav {
+  background: var(--glass) !important;
+  border: 1px solid var(--hair) !important;
+  border-radius: 26px !important;
+  padding: 6px !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18) !important;
+  backdrop-filter: blur(26px) saturate(170%);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+}
+.nav-item {
+  transition: background 0.2s ease, color 0.2s ease !important;
+  color: var(--muted);
+  font-weight: 500;
+}
+.nav-item.active {
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  box-shadow: none !important;
+}
+.nav-badge, .badge {
+  background: var(--accent) !important;
+  color: #fff !important;
+  box-shadow: 0 0 0 2px var(--bg) !important;
+  font-weight: 600;
+}
+
+/* ---------- Pastilles de filtres (Explorer, Notifs, Messages, Feed) ---------- */
+.explore-chip, .notif-filter, .ai-picker-tab, .feed-tab {
+  background: var(--surface) !important;
+  border: 1px solid transparent !important;
+  color: var(--muted) !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+.explore-chip.active, .notif-filter.active, .ai-picker-tab.active, .feed-tab.active {
+  background: var(--text) !important;
+  color: var(--bg) !important;
+  box-shadow: none !important;
+}
+.notif-filter-count {
+  background: var(--hair) !important;
+  color: inherit !important;
+}
+
+/* ---------- Cartes : bordure fine, pas d'ombre, pas de teinte ---------- */
+.post, .explore-section, .notif-card, .creator-card, .composer, .auth-card,
+.msg-item, .account-card, .subscription-banner, .explore-ai-banner {
+  background: var(--card) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: none !important;
+  border-radius: 16px;
+}
+html.dark .notif-card, html.dark .post, html.dark .explore-section {
+  background: var(--card) !important;
+  border: 1px solid var(--border) !important;
+}
+.notif-quote, .notif-preview, .post-quote {
+  background: var(--surface) !important;
+  border: none !important;
+  border-left: 2px solid var(--accent) !important;
+  border-radius: 10px;
+  color: var(--text);
+}
+.notif-group-title, .explore-section-title { letter-spacing: -0.02em; }
+.notif-group-title { color: var(--muted); font-weight: 600; text-transform: uppercase; font-size: 11px; letter-spacing: 0.06em; }
+.notif-group-count { background: var(--surface) !important; color: var(--muted) !important; }
+
+/* Pastille « non lu » : un simple point */
+.notif-dot { background: var(--accent) !important; box-shadow: none !important; }
+
+/* Liens secondaires (« Tout voir », « Tout lire ») */
+.explore-section-link, .notif-mark-all { color: var(--accent) !important; font-weight: 600; }
+.notif-mark-all { background: transparent !important; border: 1px solid var(--border) !important; }
+
+/* Rang des tendances : neutre */
+.trend-rank { background: var(--surface) !important; color: var(--muted) !important; font-weight: 600; }
+
+/* ---------- Boutons : accent plein, plat ---------- */
+.btn-primary, .btn-publish, .creator-follow, .view-event, .msg-new-btn,
+.send-btn, .voice-record-btn, .notif-action.primary {
+  background: var(--accent) !important;
+  color: #fff !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 12px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.btn-primary:active, .btn-publish:active, .creator-follow:active { filter: brightness(0.92); }
+.notif-action:not(.primary), .btn-secondary {
+  background: transparent !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text) !important;
+  box-shadow: none !important;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+/* ---------- Badges (LIVE, HOT, +340 %) ---------- */
+.explore-badge-live, .explore-badge-new, .video-card-badge {
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  box-shadow: none !important;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- Visuels : on enlève le côté « bonbon » ---------- */
+.creator-cover { background: var(--surface) !important; }
+.creator-avatar, .notif-avatar, .post-avatar, .account-avatar {
+  filter: saturate(0.72);
+  box-shadow: none !important;
+}
+.story { background: var(--surface) !important; border-radius: 16px !important; box-shadow: none !important; }
+.story.create { background: var(--card) !important; border: 1.5px dashed var(--border) !important; color: var(--muted) !important; }
+.story.create .plus { background: var(--accent) !important; }
+.story-ring { border-color: var(--accent) !important; box-shadow: none !important; }
+.composer-top input, #composerInput { background: transparent !important; border: none !important; color: var(--text); }
+.account-cover { background: var(--surface) !important; }
+.stat-value, .account-level-fill { background: none; -webkit-text-fill-color: var(--text); }
+.account-level-fill { background: var(--accent) !important; -webkit-text-fill-color: initial; }
+.feed-progress-fill { background: var(--accent) !important; }
+
+/* ---------- Messagerie ---------- */
+.msg-row.sent .bubble {
+  background: var(--accent) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+.msg-row.received .bubble {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border: none !important;
+}
+.msg-unread-badge { background: var(--accent) !important; color: #fff !important; box-shadow: none !important; }
+
+/* ---------- Formulaires ---------- */
+input, textarea, select { font-family: inherit; }
+.auth-card input, .composer textarea {
+  background: var(--surface) !important;
+  border: 1px solid transparent !important;
+  border-radius: 12px !important;
+  color: var(--text);
+}
+.auth-card input:focus, .composer textarea:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-soft) !important;
+  outline: none;
+}
+
+/* ---------- Mouvement : sobre ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .post, .notif-card, .creator-card, .explore-section { transition: border-color 0.2s ease; }
+}
+
+/* ---------- Page chat : sobre, façon messagerie pro ---------- */
+html.dark .chat-body, .chat-body { background: var(--bg) !important; }
+.chat-header, html.dark .chat-header {
+  background: var(--glass) !important;
+  border-bottom: 1px solid var(--hair) !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+}
+.chat-messages { background: transparent !important; }
+.chat-day {
+  background: none !important;
+  color: var(--muted) !important;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+/* Bulles envoyées : accent plus profond (moins néon) */
+html.dark .msg-row.sent .bubble, html.dark .send-btn, html.dark .voice-record-btn {
+  background: #C42A6B !important;
+}
+.msg-row.received .bubble { border-radius: 18px 18px 18px 6px; }
+.msg-row.sent .bubble { border-radius: 18px 18px 6px 18px; }
+.bubble-meta, .voice-timestamp { opacity: 0.7; font-weight: 500; }
+/* Barre de saisie */
+.chat-input-bar, html.dark .chat-input-bar {
+  background: var(--glass) !important;
+  border-top: 1px solid var(--hair) !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+}
+.chat-input-editable, html.dark .chat-input-editable {
+  background: var(--surface) !important;
+  border: 1px solid transparent !important;
+  color: var(--text) !important;
+  border-radius: 22px !important;
+}
+.chat-input-editable:focus { border-color: var(--hair) !important; box-shadow: none !important; outline: none; }
+.chat-img { background-color: var(--surface) !important; }
+html:not(.dark) .msg-row.received .bubble { background: var(--card) !important; border: 1px solid var(--hair) !important; }
+.voice-play, .msg-row.received .voice-play { box-shadow: none !important; }
+
+/* ---------- Compte ---------- */
+.account-stats, html.dark .account-stats {
+  background: var(--surface) !important;
+  border-top: 1px solid var(--hair) !important;
+  border-bottom: 1px solid var(--hair) !important;
+}
+.stat-value, html.dark .stat-value {
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: var(--text) !important;
+  color: var(--text) !important;
+  font-weight: 700;
+}
+.account-level, html.dark .account-level, .account-progress { background: transparent !important; }
+.account-badge-verified { background: var(--accent) !important; box-shadow: none !important; }
+.account-avatar { border-color: var(--card) !important; }
+.theme-switch input:checked + .theme-slider,
+html.dark .theme-switch input:checked + .theme-slider { background: var(--accent) !important; }

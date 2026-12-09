@@ -20,7 +20,7 @@
   function applyTheme(isDark) {
     html.classList.toggle('dark', isDark);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', isDark ? '#0F0A1A' : '#FF007F');
+    if (meta) meta.setAttribute('content', isDark ? '#080C11' : '#F6F7F9');
   }
 
   applyTheme(resolveTheme());
