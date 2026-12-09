@@ -7,11 +7,17 @@ html, body {
 }
 
 /* ============ BODY CHAT ============ */
+html:has(body.chat-body) { height: 100%; overflow: hidden; }
 body.chat-body {
+  position: fixed;
+  inset: 0;
   display: flex;
   flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  height: 100vh;
   height: 100dvh;
-  max-height: 100dvh;
+  min-height: 0;
   width: 100%;
   max-width: 100vw;
   overflow: hidden;
@@ -128,7 +134,8 @@ body.chat-body {
 
 /* ============ MESSAGES ============ */
 .chat-messages {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
   padding: clamp(10px, 2.5vw, 16px) clamp(10px, 2.5vw, 14px) clamp(14px, 3vw, 20px);
