@@ -1,5 +1,14 @@
 document.addEventListener('DOMContentLoaded', async () => {
   let me;
+// Génère une couleur pastel unique basée sur le nom de l'utilisateur
+function getAvatarColor(name) {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  const hue = Math.abs(hash) % 360;
+  return `hsl(${hue}, 65%, 88%)`; // Couleur pastel douce
+}
   try {
     me = await Api.me();
   } catch (e) {
@@ -237,7 +246,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           avatarWrap.className = 'notif-avatar-wrap';
           const avatar = document.createElement('div');
           avatar.className = 'notif-avatar';
-          avatar.style.background = palettes[Math.abs(Number(user.id) || 0) % palettes.length];
+avatar.style.background = getAvatarColor(user.name || 'Rally');
           avatar.textContent = String(user.name || '?').trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toUpperCase();
           const badge = document.createElement('span');
           badge.className = 'notif-type-badge';

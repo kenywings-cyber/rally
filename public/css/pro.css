@@ -313,3 +313,50 @@ html:not(.dark) .msg-row.received .bubble { background: var(--card) !important; 
 .account-avatar { border-color: var(--card) !important; }
 .theme-switch input:checked + .theme-slider,
 html.dark .theme-switch input:checked + .theme-slider { background: var(--accent) !important; }
+/* =========================================
+   NETTOYAGE DES AVATARS ET STATUTS
+   ========================================= */
+
+/* 1. On supprime les cercles de statut inutiles (les doubles cercles) */
+.story-ring, 
+.status-dot,
+.post-avatar .story-ring,
+.story-img + .story-ring {
+  display: none !important;
+}
+
+/* 2. On rend les avatars par défaut plus "Pro" (si pas de photo) */
+.post-avatar, 
+.notif-avatar, 
+.msg-avatar,
+.creator-avatar {
+  background: #F3F4F6 !important; /* Gris très clair */
+  color: #374151 !important;      /* Texte gris foncé */
+  font-weight: 700;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #E5E7EB;      /* Bordure fine pour la définition */
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+  overflow: hidden;
+}
+
+/* 3. Si l'avatar contient une image, on s'assure qu'elle remplit bien le cercle */
+.post-avatar img, 
+.notif-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+/* 4. On garde le point vert "En ligne" uniquement dans le chat, mais on le rend discret */
+.chat-header .status-dot {
+  display: inline-block !important; /* On le force à s'afficher ici */
+  width: 8px;
+  height: 8px;
+  background-color: #10B981; /* Vert émeraude */
+  border-radius: 50%;
+  margin-right: 6px;
+}
