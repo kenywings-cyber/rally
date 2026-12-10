@@ -1551,3 +1551,13 @@ html.dark .ai-picker-item:hover { background: rgba(168, 104, 255, 0.1); }
     max-height: 80vh;
   }
 }
+/* =========================================
+   MODE SOMBRE GLOBAL (Dark Mode)
+   ========================================= */
+.dark {
+  --bg-card: #1F2937 !important;
+  --bg-hover: #374151 !important;
+  --text-main: #F9FAFB !important;
+  --text-muted: #9CA3AF !important;
+  --border-light: #374151 !important;
+}
