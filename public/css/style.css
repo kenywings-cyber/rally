@@ -1561,3 +1561,15 @@ html.dark .ai-picker-item:hover { background: rgba(168, 104, 255, 0.1); }
   --text-muted: #9CA3AF !important;
   --border-light: #374151 !important;
 }
+
+/* =========================================
+   MODE SOMBRE GLOBAL (Correction)
+   ========================================= */
+.dark {
+  --bg-card: #1F2937 !important;
+  --bg-hover: #374151 !important;
+  --text-main: #F9FAFB !important;
+  --text-muted: #9CA3AF !important;
+  --border-light: #374151 !important;
+  --bg-app: #111827 !important;
+}
