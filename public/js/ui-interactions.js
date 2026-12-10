@@ -1,33 +1,24 @@
-// ==========================================
-// INTERACTIONS UI - Rally (Version Fluide)
-// ==========================================
-
 document.addEventListener('DOMContentLoaded', () => {
-
+  
+  // --- 1. LE LIGHTBOX (Zoom images) ---
   const lightbox = document.createElement('div');
   lightbox.id = 'rally-lightbox';
   lightbox.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);backdrop-filter:blur(5px);z-index:9999;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.3s ease;';
-  
   const lightboxImg = document.createElement('img');
   lightboxImg.style.cssText = 'max-width:90%;max-height:85%;border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,0.5);transform:scale(0.9);transition:transform 0.3s cubic-bezier(0.175,0.885,0.32,1.275);object-fit:contain;';
-  
   lightbox.appendChild(lightboxImg);
   document.body.appendChild(lightbox);
 
   function openLightbox(src) {
     if (!src) return;
     lightboxImg.src = src;
-    lightbox.style.opacity = '1';
-    lightbox.style.pointerEvents = 'auto';
+    lightbox.style.opacity = '1'; lightbox.style.pointerEvents = 'auto';
     lightboxImg.style.transform = 'scale(1)';
   }
-
   function closeLightbox() {
-    lightbox.style.opacity = '0';
-    lightbox.style.pointerEvents = 'none';
+    lightbox.style.opacity = '0'; lightbox.style.pointerEvents = 'none';
     lightboxImg.style.transform = 'scale(0.9)';
   }
-
   lightbox.addEventListener('click', closeLightbox);
 
   document.querySelectorAll('.image-cell, .photo-cell, .chat-img').forEach(el => {
@@ -35,32 +26,72 @@ document.addEventListener('DOMContentLoaded', () => {
     el.addEventListener('click', function(e) {
       e.stopPropagation();
       const bg = this.style.backgroundImage;
-      if (bg && bg !== 'none') {
-        const url = bg.slice(5, -2).replace(/['"]/g, '');
-        openLightbox(url);
-      }
+      if (bg && bg !== 'none') openLightbox(bg.slice(5, -2).replace(/['"]/g, ''));
     });
   });
 
-  document.querySelectorAll('.post-avatar, .creator-avatar, .msg-avatar, .story-img').forEach(el => {
-    el.style.cursor = 'zoom-in';
+
+  // --- 2. LE PROFIL MODAL ---
+  const profileOverlay = document.createElement('div');
+  profileOverlay.className = 'profile-modal-overlay';
+  profileOverlay.innerHTML = `
+    <div class="profile-modal">
+      <div class="profile-modal-handle" id="closeProfileHandle"></div>
+      <div class="profile-header">
+        <div class="profile-avatar-large" id="pm-avatar">SK</div>
+        <h2 class="profile-name" id="pm-name">Sarah K.</h2>
+        <p class="profile-handle" id="pm-handle">@sarahk · Design</p>
+        <p class="profile-bio" id="pm-bio">Passionnée de design et de communauté. Toujours partante pour un rassemblement ⚡</p>
+        <div class="profile-actions">
+          <button class="profile-btn profile-btn-secondary" id="pm-close">Fermer</button>
+          <button class="profile-btn profile-btn-primary" id="pm-message">Message</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(profileOverlay);
+
+  function openProfile(name, avatarText, color) {
+    document.getElementById('pm-name').textContent = name || 'Membre Rally';
+    document.getElementById('pm-handle').textContent = '@' + (name || 'membre').toLowerCase().replace(/\s/g, '') + ' · Rally';
+    document.getElementById('pm-avatar').textContent = avatarText || (name ? name.substring(0,2).toUpperCase() : 'R');
+    if (color) document.getElementById('pm-avatar').style.background = color;
+    profileOverlay.classList.add('active');
+  }
+
+  function closeProfile() { profileOverlay.classList.remove('active'); }
+
+  document.getElementById('closeProfileHandle').addEventListener('click', closeProfile);
+  document.getElementById('pm-close').addEventListener('click', closeProfile);
+  profileOverlay.addEventListener('click', (e) => { if(e.target === profileOverlay) closeProfile(); });
+
+  // Attacher le clic aux avatars et noms d'auteurs
+  document.querySelectorAll('.post-avatar, .creator-avatar, .post-author').forEach(el => {
+    el.style.cursor = 'pointer';
     el.addEventListener('click', function(e) {
       e.stopPropagation();
-      const imgInside = this.querySelector('img');
-      if (imgInside && imgInside.src) {
-        openLightbox(imgInside.src);
-      } else {
-        const bg = this.style.backgroundImage;
-        if (bg && bg !== 'none') {
-          const url = bg.slice(5, -2).replace(/['"]/g, '');
-          openLightbox(url);
-        } else {
-          const color = getComputedStyle(this).backgroundColor;
-          const text = this.textContent.trim();
-          const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150"><rect width="150" height="150" fill="' + color + '"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-size="50" fill="white" font-family="sans-serif" font-weight="bold">' + text + '</text></svg>';
-          openLightbox('data:image/svg+xml;utf8,' + encodeURIComponent(svg));
-        }
+      // On cherche le nom et le texte de l'avatar le plus proche
+      let name = this.textContent.trim();
+      let avatarEl = this;
+      if (this.classList.contains('post-author')) {
+        avatarEl = this.closest('.post-header')?.querySelector('.post-avatar');
+        name = name.replace('✓', '').trim();
       }
+      const avatarText = avatarEl ? avatarEl.textContent.trim() : name.substring(0,2);
+      const color = avatarEl ? getComputedStyle(avatarEl).backgroundColor : '';
+      openProfile(name, avatarText, color);
+    });
+  });
+
+
+  // --- 3. CLIC SUR UN POST (Préparation pour la vue détaillée) ---
+  document.querySelectorAll('.post').forEach(el => {
+    el.addEventListener('click', function(e) {
+      // Si on clique sur un bouton, une image ou un avatar, on ne déclenche pas
+      if (e.target.closest('button, .image-cell, .photo-cell, .post-avatar, .post-author')) return;
+      
+      // Pour l'instant on affiche une alerte simple
+      alert('La vue détaillée du post s\'ouvrira ici (avec les commentaires).');
     });
   });
 
