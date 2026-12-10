@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   const msgNewBtn = document.getElementById('msgNewBtn');
   const aiPickerOverlay = document.getElementById('aiPickerOverlay');
   const aiPickerClose = document.getElementById('aiPickerClose');
@@ -8,7 +8,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (!msgNewBtn || !aiPickerOverlay) return;
 
-  // --- FAVORIS (LocalStorage) ---
+  // --- CHARGEMENT DES CONTACTS HUMAINS ---
+  let humanContacts = [];
+  try {
+    const users = await Api.get('/api/users');
+    humanContacts = users.map(u => ({
+      id: u.id,
+      name: u.name || 'Utilisateur',
+      initials: (u.name || 'U').substring(0, 2).toUpperCase(),
+      lastMessageTime: u.last ? u.last.created_at : 0,
+      hasChatted: !!u.last
+    }));
+    // Trier : ceux avec qui on a discuté en premier (les plus récents en haut)
+    humanContacts.sort((a, b) => b.lastMessageTime - a.lastMessageTime);
+  } catch (e) {
+    console.error("Erreur chargement contacts", e);
+  }
+
+  // --- FAVORIS IA (LocalStorage) ---
   function getFavorites() {
     try { return JSON.parse(localStorage.getItem('rally_favorite_ais') || '[]'); }
     catch (e) { return []; }
@@ -20,6 +37,13 @@ document.addEventListener('DOMContentLoaded', () => {
     localStorage.setItem('rally_favorite_ais', JSON.stringify(favorites));
   }
 
+  // --- COULEUR PASTEL POUR LES AVATARS ---
+  function getAvatarColor(name) {
+    let hash = 0;
+    for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+    return `hsl(${Math.abs(hash) % 360}, 65%, 88%)`;
+  }
+
   // --- RENDU DU SÉLECTEUR ---
   let currentCategory = 'all';
 
@@ -29,13 +53,41 @@ document.addEventListener('DOMContentLoaded', () => {
     
     const searchVal = (aiPickerSearchInput?.value || '').toLowerCase().trim();
 
-    // Section 1 : Contacts humains (si catégorie "all" ou "human")
+    // --- SECTION 1 : CONTACTS RÉCENTS (Humains) ---
     if (currentCategory === 'all' || currentCategory === 'human') {
-      // Note : on n'a pas les vrais contacts ici, on affiche les IA favorites
-      // Pour les contacts humains, ils sont dans la liste des messages
+      const filteredContacts = humanContacts.filter(c => 
+        !searchVal || c.name.toLowerCase().includes(searchVal)
+      );
+
+      if (filteredContacts.length > 0) {
+        const label = document.createElement('div');
+        label.className = 'ai-picker-section-label';
+        label.textContent = 'Récents';
+        aiPickerGrid.appendChild(label);
+
+        filteredContacts.forEach(contact => {
+          const item = document.createElement('div');
+          item.className = 'ai-picker-item';
+          item.innerHTML = `
+            <div class="ai-picker-avatar" style="background: ${getAvatarColor(contact.name)}; color: #111827; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 14px;">
+              ${contact.initials}
+            </div>
+            <div class="ai-picker-info">
+              <div class="ai-picker-name">${contact.name}</div>
+              <div class="ai-picker-desc">${contact.hasChatted ? 'Discussion récente' : 'Nouveau contact'}</div>
+            </div>
+            <svg class="ai-picker-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+          `;
+          item.addEventListener('click', () => {
+            closePicker();
+            window.location.href = 'chat.html?with=' + contact.id;
+          });
+          aiPickerGrid.appendChild(item);
+        });
+      }
     }
 
-    // Section 2 : IA
+    // --- SECTION 2 : ASSISTANTS IA ---
     const matchingAIs = window.AI_MODELS.filter(m => {
       const matchesCat = currentCategory === 'all' || currentCategory === 'human' || m.category === currentCategory;
       const matchesSearch = !searchVal || 
@@ -76,6 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
+    // --- AUCUN RÉSULTAT ---
     if (aiPickerGrid.children.length === 0) {
       aiPickerGrid.innerHTML = '<div class="ai-picker-empty">Aucun résultat</div>';
     }
