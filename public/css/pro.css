@@ -404,3 +404,41 @@ html.dark .theme-switch input:checked + .theme-slider { background: var(--accent
 .profile-btn-primary { background: var(--fuchsia); color: #fff; }
 .profile-btn-secondary { background: var(--bg-hover, #F3F4F6); color: var(--text-main); }
 .profile-btn:hover { opacity: 0.9; }
+
+/* =========================================
+   POST DETAIL MODAL (Vue détaillée)
+   ========================================= */
+.post-modal-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.6); z-index: 10000;
+  opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.post-modal-overlay.active {
+  opacity: 1; pointer-events: auto;
+}
+.post-modal {
+  width: 100%; max-width: 600px; max-height: 90vh;
+  background: var(--bg-card, #fff);
+  border-radius: 24px 24px 0 0; padding: 20px;
+  transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  box-shadow: 0 -10px 40px rgba(0,0,0,0.15);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.post-modal-overlay.active .post-modal { transform: translateY(0); }
+.post-modal-handle {
+  width: 40px; height: 5px; background: #E5E7EB; border-radius: 99px;
+  margin: 0 auto 16px; cursor: pointer; flex-shrink: 0;
+}
+.post-modal-content { overflow-y: auto; flex: 1; padding-bottom: 20px; }
+.post-modal-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.post-modal-body { font-size: 16px; line-height: 1.6; margin-bottom: 16px; }
+.post-modal-stats { display: flex; gap: 16px; font-size: 13px; color: var(--text-muted); border-bottom: 1px solid var(--border-light); padding-bottom: 16px; margin-bottom: 16px; }
+.comments-section { background: var(--bg-hover, #F9FAFB); padding: 12px; border-radius: 12px; }
+.comment-item { display: flex; gap: 10px; margin-bottom: 12px; }
+.comment-avatar { width: 32px; height: 32px; border-radius: 50%; background: #E5E7EB; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; color: #374151; }
+.comment-body { font-size: 13px; line-height: 1.4; }
+.comment-author { font-weight: 700; margin-right: 4px; }
+.comment-input-wrap { display: flex; gap: 8px; margin-top: 12px; }
+.comment-input { flex: 1; border: 1px solid var(--border-light); border-radius: 99px; padding: 8px 16px; font-size: 14px; background: var(--bg-card); color: var(--text-main); }
+.comment-send { background: var(--fuchsia); color: #fff; border: none; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
