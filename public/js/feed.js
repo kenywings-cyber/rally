@@ -13,14 +13,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       unread: u.unread || 0,
       online: u.online,
       isAI: false,
-      lastMessageTime: u.last ? u.last.created_at : 0 // Pour le tri
+      lastMessageTime: u.last ? u.last.created_at : 0
     }));
     totalUnread = humanContacts.reduce((sum, c) => sum + c.unread, 0);
   } catch (e) {
     console.error("Erreur chargement contacts", e);
   }
 
-  // --- CRÉATION DYNAMIQUE DU BADGE "MESSAGES" ---
+  // --- BADGE MESSAGES ---
   const messagesNav = document.querySelector('.nav-item[data-target="messages"]');
   if (messagesNav && totalUnread > 0) {
     let badge = messagesNav.querySelector('.nav-badge');
@@ -62,15 +62,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!msgList) return;
     msgList.innerHTML = '';
     
-    // --- TRI : Les conversations avec le dernier message le plus récent en premier ---
-    humanContacts.sort((a, b) => {
-      return (b.lastMessageTime || 0) - (a.lastMessageTime || 0);
-    });
+    // Tri des humains par date de dernier message
+    humanContacts.sort((a, b) => (b.lastMessageTime || 0) - (a.lastMessageTime || 0));
 
-    // On ajoute les IA à la fin de la liste (ou on les mélange, comme tu veux)
+    // --- RÉCUPÉRATION DES IA RÉCENTES ---
     const savedAIs = JSON.parse(localStorage.getItem('rally_recent_ais') || '[]');
-  const aiIdsToDisplay = savedAIs.length > 0 ? savedAIs : ['chatgpt', 'gemini', 'claude'];
-  const aiContacts = aiIdsToDisplay.map(id => {
+    const aiIdsToDisplay = savedAIs.length > 0 ? savedAIs : ['chatgpt', 'gemini', 'claude'];
+    
+    const aiContacts = aiIdsToDisplay.map(id => {
       const model = window.AI_MODELS ? window.AI_MODELS.find(m => m.id === id) : null;
       if (!model) return null;
       return {
@@ -79,7 +78,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       };
     }).filter(Boolean);
 
-    const allContacts = [...humanContacts, ...aiContacts];
+    // On affiche d'abord les IA récentes, puis les humains
+    const allContacts = [...aiContacts, ...humanContacts];
 
     allContacts.forEach(contact => {
       const item = document.createElement('div');
