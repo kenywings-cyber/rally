@@ -68,7 +68,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     // On ajoute les IA à la fin de la liste (ou on les mélange, comme tu veux)
-    const aiContacts = ['chatgpt', 'gemini', 'claude'].map(id => {
+    const savedAIs = JSON.parse(localStorage.getItem('rally_recent_ais') || '[]');
+  const aiIdsToDisplay = savedAIs.length > 0 ? savedAIs : ['chatgpt', 'gemini', 'claude'];
+  const aiContacts = aiIdsToDisplay.map(id => {
       const model = window.AI_MODELS ? window.AI_MODELS.find(m => m.id === id) : null;
       if (!model) return null;
       return {
