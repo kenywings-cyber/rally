@@ -1,5 +1,4 @@
 document.addEventListener('DOMContentLoaded', async () => {
-  
   let humanContacts = [];
   let totalUnread = 0;
   
@@ -13,25 +12,25 @@ document.addEventListener('DOMContentLoaded', async () => {
       time: u.last ? new Date(u.last.created_at).toLocaleDateString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '',
       unread: u.unread || 0,
       online: u.online,
-      isAI: false
+      isAI: false,
+      lastMessageTime: u.last ? u.last.created_at : 0 // Pour le tri
     }));
     totalUnread = humanContacts.reduce((sum, c) => sum + c.unread, 0);
   } catch (e) {
     console.error("Erreur chargement contacts", e);
   }
 
-  const favoriteAIs = ['chatgpt', 'gemini', 'claude'];
-  const aiContacts = favoriteAIs.map(id => {
-    const model = window.AI_MODELS ? window.AI_MODELS.find(m => m.id === id) : null;
-    if (!model) return null;
-    return {
-      id: model.id, name: model.name, initials: model.name.substring(0, 2).toUpperCase(),
-      preview: model.tagline, time: 'IA', unread: 0, online: true, isAI: true, model: model
-    };
-  }).filter(Boolean);
-
-  const allContacts = [...humanContacts, ...aiContacts];
-
+  // --- CRÉATION DYNAMIQUE DU BADGE "MESSAGES" ---
+  const messagesNav = document.querySelector('.nav-item[data-target="messages"]');
+  if (messagesNav && totalUnread > 0) {
+    let badge = messagesNav.querySelector('.nav-badge');
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.className = 'nav-badge';
+      messagesNav.appendChild(badge);
+    }
+    badge.textContent = totalUnread > 99 ? '99+' : totalUnread;
+  }
 
   function getAvatarColor(name) {
     let hash = 0;
@@ -62,11 +61,23 @@ document.addEventListener('DOMContentLoaded', async () => {
   function renderMsgList() {
     if (!msgList) return;
     msgList.innerHTML = '';
-    allContacts.sort((a, b) => {
-      if (a.unread > 0 && b.unread === 0) return -1;
-      if (a.unread === 0 && b.unread > 0) return 1;
-      return a.name.localeCompare(b.name);
+    
+    // --- TRI : Les conversations avec le dernier message le plus récent en premier ---
+    humanContacts.sort((a, b) => {
+      return (b.lastMessageTime || 0) - (a.lastMessageTime || 0);
     });
+
+    // On ajoute les IA à la fin de la liste (ou on les mélange, comme tu veux)
+    const aiContacts = ['chatgpt', 'gemini', 'claude'].map(id => {
+      const model = window.AI_MODELS ? window.AI_MODELS.find(m => m.id === id) : null;
+      if (!model) return null;
+      return {
+        id: model.id, name: model.name, initials: model.name.substring(0, 2).toUpperCase(),
+        preview: model.tagline, time: 'IA', unread: 0, online: true, isAI: true, model: model
+      };
+    }).filter(Boolean);
+
+    const allContacts = [...humanContacts, ...aiContacts];
 
     allContacts.forEach(contact => {
       const item = document.createElement('div');
