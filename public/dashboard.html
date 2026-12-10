@@ -1438,5 +1438,47 @@
 
 <script src="js/ui-interactions.js"></script>
   
+<!-- LIGHTBOX (Zoom images) -->
+<div id="rally-lightbox" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); backdrop-filter:blur(5px); z-index:9999; align-items:center; justify-content:center; opacity:0; transition:opacity 0.3s ease;">
+  <img id="rally-lightbox-img" style="max-width:90%; max-height:85%; border-radius:12px; box-shadow:0 20px 50px rgba(0,0,0,0.5); transform:scale(0.9); transition:transform 0.3s cubic-bezier(0.175,0.885,0.32,1.275); object-fit:contain;">
+</div>
+
+<!-- PROFIL MODAL -->
+<div id="rally-profile-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:10000; align-items:flex-end; justify-content:center;">
+  <div style="width:100%; max-width:500px; background:white; border-radius:24px 24px 0 0; padding:24px 20px 40px; box-shadow:0 -10px 40px rgba(0,0,0,0.1);">
+    <div id="closeProfileHandle" style="width:40px; height:5px; background:#E5E7EB; border-radius:99px; margin:0 auto 20px; cursor:pointer;"></div>
+    <div style="display:flex; flex-direction:column; align-items:center; text-align:center;">
+      <div id="pm-avatar" style="width:90px; height:90px; border-radius:50%; margin-bottom:12px; display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:800; color:white;">SK</div>
+      <h2 id="pm-name" style="font-size:22px; font-weight:700; margin:0 0 4px;">Sarah K.</h2>
+      <p id="pm-handle" style="font-size:14px; color:#6B7280; margin:0 0 16px;">@sarahk · Design</p>
+      <p style="font-size:14px; line-height:1.5; text-align:center; margin-bottom:24px;">Passionnée de design et de communauté. Toujours partante pour un rassemblement ⚡</p>
+      <div style="display:flex; gap:12px; width:100%;">
+        <button id="closeProfileBtn" style="flex:1; padding:12px; border-radius:99px; font-size:14px; font-weight:600; border:none; cursor:pointer; background:#F3F4F6; color:#111827;">Fermer</button>
+        <button style="flex:1; padding:12px; border-radius:99px; font-size:14px; font-weight:600; border:none; cursor:pointer; background:#FF007F; color:white;">Message</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- POST DETAIL MODAL -->
+<div id="rally-post-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:10000; align-items:flex-end; justify-content:center;">
+  <div style="width:100%; max-width:600px; max-height:90vh; background:white; border-radius:24px 24px 0 0; padding:20px; display:flex; flex-direction:column; overflow:hidden;">
+    <div id="closePostHandle" style="width:40px; height:5px; background:#E5E7EB; border-radius:99px; margin:0 auto 16px; cursor:pointer; flex-shrink:0;"></div>
+    <div style="overflow-y:auto; flex:1; padding-bottom:20px;">
+      <div id="post-modal-header" style="display:flex; align-items:center; gap:12px; margin-bottom:16px;"></div>
+      <div id="post-modal-body" style="font-size:16px; line-height:1.6; margin-bottom:16px;"></div>
+      <div id="post-modal-stats" style="display:flex; gap:16px; font-size:13px; color:#6B7280; border-bottom:1px solid #E5E7EB; padding-bottom:16px; margin-bottom:16px;"></div>
+      <div style="background:#F9FAFB; padding:12px; border-radius:12px;">
+        <h4 style="font-size:14px; margin:0 0 12px;">Commentaires</h4>
+        <div id="post-modal-comments"></div>
+        <div style="display:flex; gap:8px; margin-top:12px;">
+          <input type="text" placeholder="Écrire un commentaire..." style="flex:1; border:1px solid #E5E7EB; border-radius:99px; padding:8px 16px; font-size:14px;">
+          <button style="background:#FF007F; color:white; border:none; border-radius:50%; width:36px; height:36px; display:flex; align-items:center; justify-content:center; cursor:pointer;">↑</button>
+        </div>
+      </div>
+    </div>
+    <button id="closePostBtn" style="margin-top:10px; padding:12px; border-radius:99px; font-size:14px; font-weight:600; border:none; cursor:pointer; background:#F3F4F6; color:#111827; flex-shrink:0;">Fermer</button>
+  </div>
+</div>
 </body>
 </html>
