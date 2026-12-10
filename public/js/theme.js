@@ -5,7 +5,7 @@
    ===================================================== */
 (function () {
   const html = document.documentElement;
-  const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  const mediaQuery = { matches: false, addEventListener: () => {} };
 
   const savedDark = localStorage.getItem('rally_dark_mode');
   const savedAuto = localStorage.getItem('rally_auto_theme') === 'true';
