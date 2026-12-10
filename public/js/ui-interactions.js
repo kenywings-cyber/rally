@@ -38,7 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
       </div>
     </div>
   `;
-  document.body.appendChild(profileOverlay);
+  profileOverlay.style.display = "none"; document.body.appendChild(profileOverlay);
   function openProfile(name, avatarText, color) {
     document.getElementById('pm-name').textContent = name || 'Membre Rally';
     document.getElementById('pm-handle').textContent = '@' + (name || 'membre').toLowerCase().replace(/\s/g, '') + ' · Rally';
@@ -87,7 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
       </div>
     </div>
   `;
-  document.body.appendChild(postOverlay);
+  postOverlay.style.display = "none"; postOverlay.style.display = "none"; document.body.appendChild(postOverlay);
 
   function openPostModal(postEl) {
     const header = postEl.querySelector('.post-header').cloneNode(true);
