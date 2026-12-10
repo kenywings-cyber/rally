@@ -65,21 +65,47 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Tri des humains par date de dernier message
     humanContacts.sort((a, b) => (b.lastMessageTime || 0) - (a.lastMessageTime || 0));
 
-    // --- RÉCUPÉRATION DES IA RÉCENTES ---
-    const savedAIs = JSON.parse(localStorage.getItem('rally_recent_ais') || '[]');
-    const aiIdsToDisplay = savedAIs.length > 0 ? savedAIs : ['chatgpt', 'gemini', 'claude'];
-    
-    const aiContacts = aiIdsToDisplay.map(id => {
-      const model = window.AI_MODELS ? window.AI_MODELS.find(m => m.id === id) : null;
-      if (!model) return null;
-      return {
-        id: model.id, name: model.name, initials: model.name.substring(0, 2).toUpperCase(),
-        preview: model.tagline, time: 'IA', unread: 0, online: true, isAI: true, model: model
-      };
-    }).filter(Boolean);
+    // --- RÉCUPÉRATION DES CONVERSATIONS IA (localStorage) ---
+    let aiRecent = [];
+    if (window.RallyConversations) {
+      const recent = RallyConversations.getRecent();
+      aiRecent = recent.map(r => {
+        const model = window.AI_MODELS ? window.AI_MODELS.find(m => m.id === r.id) : null;
+        if (!model) return null;
+        return {
+          id: model.id,
+          name: model.name,
+          initials: model.name.substring(0, 2).toUpperCase(),
+          preview: r.lastMessage || 'Nouvelle conversation',
+          time: new Date(r.lastTime).toLocaleDateString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+          unread: 0,
+          online: true,
+          isAI: true,
+          model: model
+        };
+      }).filter(Boolean);
+    }
 
-    // On affiche d'abord les IA récentes, puis les humains
-    const allContacts = [...aiContacts, ...humanContacts];
+    // Si pas de conversations IA récentes, on affiche les 3 par défaut
+    if (aiRecent.length === 0) {
+      aiRecent = ['chatgpt', 'gemini', 'claude'].map(id => {
+        const model = window.AI_MODELS ? window.AI_MODELS.find(m => m.id === id) : null;
+        if (!model) return null;
+        return {
+          id: model.id,
+          name: model.name,
+          initials: model.name.substring(0, 2).toUpperCase(),
+          preview: model.tagline,
+          time: 'IA',
+          unread: 0,
+          online: true,
+          isAI: true,
+          model: model
+        };
+      }).filter(Boolean);
+    }
+
+    const allContacts = [...aiRecent, ...humanContacts];
 
     allContacts.forEach(contact => {
       const item = document.createElement('div');

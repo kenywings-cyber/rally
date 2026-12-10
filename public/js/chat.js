@@ -16,7 +16,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   $('backBtn').addEventListener('click', () => { window.location.href = 'dashboard.html'; });
 
-  // On retire les messages de démo du HTML
   messagesEl.querySelectorAll('.msg-row').forEach((r) => { if (r !== typingRow) r.remove(); });
   typingRow.style.display = 'none';
 
@@ -64,7 +63,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  /* ===== Envoi (commun) ===== */
   const updateSend = () => { sendBtn.disabled = input.textContent.trim().length === 0; };
   let lastTypingSent = 0, ws = null;
 
@@ -103,17 +101,28 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-  /* ===== Chat IA ===== */
+  /* ===== Chat IA (avec sauvegarde localStorage) ===== */
   const history = [];
   async function sendToAI(text) {
     addMessage(true, text, Date.now());
     history.push({ role: 'user', content: text });
+    
+    // Sauvegarder le message utilisateur dans le localStorage
+    if (window.RallyConversations) {
+      RallyConversations.addMessage(aiModel.id, 'user', text);
+    }
+
     typingRow.style.display = 'flex';
     scrollBottom();
     try {
       const r = await Api.post('/api/ai', { messages: history.slice(-20) });
       history.push({ role: 'assistant', content: r.text });
       addMessage(false, r.text, Date.now(), true);
+      
+      // Sauvegarder la réponse de l'IA
+      if (window.RallyConversations) {
+        RallyConversations.addMessage(aiModel.id, 'assistant', r.text);
+      }
     } catch (err) {
       history.pop();
       addMessage(false, err.message, Date.now());
@@ -147,7 +156,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (isAI) {
     setHeader(aiModel.name, aiModel.tagline + ' · ' + aiModel.company, 'ai-avatar',
       aiModel.name.slice(0, 2).toUpperCase(), 'images/ai-icons/' + aiModel.icon + '.jpg');
-    addMessage(false, aiModel.greeting, Date.now());
+    
+    // Charger l'historique depuis le localStorage
+    if (window.RallyConversations) {
+      const conv = RallyConversations.get(aiModel.id);
+      conv.messages.forEach(m => {
+        addMessage(m.role === 'user', m.content, m.timestamp, m.role === 'assistant');
+      });
+    }
+    
+    if (history.length === 0) {
+      addMessage(false, aiModel.greeting, Date.now());
+    }
   } else {
     let data;
     try { data = await Api.get('/api/messages/' + peerId); }
