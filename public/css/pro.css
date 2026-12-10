@@ -883,58 +883,9 @@ html.dark .theme-switch input:checked + .theme-slider { background: var(--accent
 /* =========================================
    FORCER L'AFFICHAGE DES BADGES DYNAMIQUES
    ========================================= */
-.nav-badge {
-  display: flex !important;
-  align-items: center;
-  justify-content: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: 99px;
-  background: #FF007F;
-  color: #FFF;
-  font-size: 10px;
-  font-weight: 800;
-  position: absolute;
-  top: 2px;
-  right: 2px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.2); pointer-events: none;
-}
 
 /* Si le badge est vide, on le cache */
 .nav-badge:empty {
   display: none !important;
 }
 
-/* Badge de navigation (dynamique) */
-.nav-badge {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: 99px;
-  background: #FF007F;
-  color: #FFF;
-  font-size:cd ~/rally && cat << 'EOF' >> public/css/pro.css
-
-/* Badge de navigation (dynamique) */
-.nav-badge {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: 99px;
-  background: #FF007F;
-  color: #FFF;
-  font-size: 10px;
-  font-weight: 800;
-  position: absolute;
-  top: 2px;
-  right: 2px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-  pointer-events: none;
-}

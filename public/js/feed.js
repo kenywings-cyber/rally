@@ -32,18 +32,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const allContacts = [...humanContacts, ...aiContacts];
 
-  // --- CRÉATION DYNAMIQUE DU BADGE ---
-  const messagesNav = document.querySelector('.nav-item[data-target="messages"]');
-  if (messagesNav && totalUnread > 0) {
-    // On cherche s'il y a déjà un badge
-    let badge = messagesNav.querySelector('.nav-badge');
-    if (!badge) {
-      badge = document.createElement('span');
-      badge.className = 'nav-badge';
-      messagesNav.appendChild(badge);
-    }
-    badge.textContent = totalUnread > 99 ? '99+' : totalUnread;
-  }
 
   function getAvatarColor(name) {
     let hash = 0;
