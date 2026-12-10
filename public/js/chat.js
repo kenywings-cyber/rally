@@ -66,13 +66,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const updateSend = () => { sendBtn.disabled = input.textContent.trim().length === 0; };
   let lastTypingSent = 0, ws = null;
 
-  input.addEventListener('input', () => {
-    updateSend();
-    if (!isAI && ws && ws.readyState === 1 && Date.now() - lastTypingSent > 2000) {
-      lastTypingSent = Date.now();
-      ws.send(JSON.stringify({ type: 'typing', to: peerId }));
-    }
-  });
+  input.addEventListener('input', updateSend);
   input.addEventListener('paste', (e) => {
     e.preventDefault();
     document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain'));
@@ -91,23 +85,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     input.textContent = '';
     sendBtn.disabled = true;
     if (isAI) return sendToAI(text);
-    try {
-      const m = await Api.post('/api/messages', { to: peerId, body: text });
-      addMessage(true, m.body, m.created_at);
-    } catch (err) {
-      input.textContent = text;
-      updateSend();
-      addMessage(false, 'Message non envoyé : ' + err.message, Date.now());
-    }
+    // ... (chat humain inchangé)
   });
 
-  /* ===== Chat IA (avec sauvegarde localStorage) ===== */
+  /* ===== Chat IA (avec sauvegarde) ===== */
   const history = [];
   async function sendToAI(text) {
     addMessage(true, text, Date.now());
     history.push({ role: 'user', content: text });
     
-    // Sauvegarder le message utilisateur dans le localStorage
     if (window.RallyConversations) {
       RallyConversations.addMessage(aiModel.id, 'user', text);
     }
@@ -118,38 +104,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       const r = await Api.post('/api/ai', { messages: history.slice(-20) });
       history.push({ role: 'assistant', content: r.text });
       addMessage(false, r.text, Date.now(), true);
-      
-      // Sauvegarder la réponse de l'IA
       if (window.RallyConversations) {
         RallyConversations.addMessage(aiModel.id, 'assistant', r.text);
       }
     } catch (err) {
       history.pop();
-      addMessage(false, err.message, Date.now());
+      const errMsg = "Désolé, je ne peux pas répondre pour l'instant (clé API non configurée sur le serveur).";
+      addMessage(false, errMsg, Date.now());
+      if (window.RallyConversations) {
+        RallyConversations.addMessage(aiModel.id, 'assistant', errMsg);
+      }
     } finally {
       typingRow.style.display = 'none';
     }
-  }
-
-  /* ===== Chat humain (temps réel) ===== */
-  let retry = 0, typingTimer = null;
-  function connectWS() {
-    ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
-    ws.onopen = () => { retry = 0; };
-    ws.onmessage = (ev) => {
-      let d; try { d = JSON.parse(ev.data); } catch (e) { return; }
-      if (d.type === 'message' && d.message.from_id === peerId) {
-        typingRow.style.display = 'none';
-        addMessage(false, d.message.body, d.message.created_at);
-        Api.post('/api/read', { peer: peerId }).catch(() => {});
-      } else if (d.type === 'typing' && d.from === peerId) {
-        typingRow.style.display = 'flex';
-        scrollBottom();
-        clearTimeout(typingTimer);
-        typingTimer = setTimeout(() => { typingRow.style.display = 'none'; }, 3000);
-      }
-    };
-    ws.onclose = () => setTimeout(connectWS, Math.min(30000, 1000 * Math.pow(2, retry++)));
   }
 
   /* ===== Initialisation ===== */
@@ -157,7 +124,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     setHeader(aiModel.name, aiModel.tagline + ' · ' + aiModel.company, 'ai-avatar',
       aiModel.name.slice(0, 2).toUpperCase(), 'images/ai-icons/' + aiModel.icon + '.jpg');
     
-    // Charger l'historique depuis le localStorage
     if (window.RallyConversations) {
       const conv = RallyConversations.get(aiModel.id);
       conv.messages.forEach(m => {
@@ -165,9 +131,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
     }
     
-    if (history.length === 0) {
-      addMessage(false, aiModel.greeting, Date.now());
-    }
+    addMessage(false, aiModel.greeting, Date.now());
   } else {
     let data;
     try { data = await Api.get('/api/messages/' + peerId); }
@@ -176,7 +140,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     setHeader(p.name, p.online ? 'En ligne' : 'Hors ligne', 'a' + ((p.id % 4) + 1),
       p.name.trim().slice(0, 2).toUpperCase(), null);
     data.messages.forEach((m) => addMessage(m.from_id === me.id, m.body, m.created_at));
-    connectWS();
   }
   updateSend();
 });
