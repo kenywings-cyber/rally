@@ -1,5 +1,15 @@
 document.addEventListener('DOMContentLoaded', () => {
 
+// Génère une couleur pastel unique basée sur le nom de l'utilisateur
+function getAvatarColor(name) {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  const hue = Math.abs(hash) % 360;
+  return `hsl(${hue}, 65%, 88%)`;
+}
+
   /* ============================================================
      ===== LOGOS IA (images JPG du dossier images/ai-icons/) =====
      ============================================================ */
@@ -204,10 +214,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         avatarHTML = '<div class="msg-avatar-wrap">' +
-          '<div class="msg-avatar ' + contact.avatarClass + '">' +
+          '<div class="msg-avatar" style="background:' + getAvatarColor(contact.name || contact.initials) + ';color:#111827;font-weight:700;font-size:13px;">' +
             innerAvatar +
           '</div>' +
-          (contact.online ? '<span class="msg-avatar-status online"></span>' : '') +
+          (contact.online ? '' : '') +
           '</div>';
       }
 
