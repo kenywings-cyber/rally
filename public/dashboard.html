@@ -1076,323 +1076,85 @@
     <p>Vous êtes à jour ! Revenez plus tard pour voir les nouvelles activités.</p>
   </div>
 </section>
+
  <!-- ===== PANEL COMPTE ===== -->
 <section class="panel" data-panel="account">
   <h2 class="panel-title">Mon compte</h2>
 
-  <!-- Carte profil -->
-  <div class="account-profile">
-    <div class="account-cover"></div>
-    <div class="account-profile-body">
-      <div class="account-avatar-wrap">
-        <div class="account-avatar" id="bigAvatar">R</div>
-        <div class="account-badge-verified" title="Compte vérifié">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="m5 12 5 5L20 7"/></svg>
-        </div>
-      </div>
-      <div class="account-identity">
-        <h3 class="account-name" id="accountName">Membre Rally</h3>
-        <p class="account-handle" id="accountEmail">—</p>
-        <p class="account-bio">Passionné(e) de tech, de design et de communauté. Toujours partant(e) pour un rassemblement ⚡</p>
-        <div class="account-meta">
-          <span>📍 Paris, France</span>
-          <span>🔗 rally.app/membre</span>
-          <span>📅 Membre depuis 2024</span>
-        </div>
-      </div>
-      <div class="account-actions">
-        <button class="btn-outline account-btn" id="editProfileBtn">Modifier</button>
-        <button class="btn-outline account-btn account-btn-danger" id="logoutBtn">Déconnexion</button>
-      </div>
-    </div>
-<div class="account-section" style="margin-top: 16px;">
-  <div class="account-row">
-    <div class="account-row-icon" style="background: rgba(138, 43, 226, 0.12); color: #8A2BE2">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-      </svg>
-    </div>
-    <div class="account-row-content">
-      <div class="account-row-title">Mode sombre</div>
-      <div class="account-row-sub" id="themeSubtitle">Activer le thème sombre</div>
-    </div>
-    <label class="theme-switch" aria-label="Basculer le mode sombre">
-      <input type="checkbox" id="darkModeToggle" />
-      <span class="theme-slider"></span>
-    </label>
-  </div>
-</div>
-
-    <!-- Stats -->
-    <div class="account-stats">
-      <div class="stat-item">
-        <span class="stat-value">128</span>
-        <span class="stat-label">Publications</span>
-      </div>
-      <div class="stat-item">
-        <span class="stat-value">2.4K</span>
-        <span class="stat-label">Abonnés</span>
-      </div>
-      <div class="stat-item">
-        <span class="stat-value">342</span>
-        <span class="stat-label">Abonnements</span>
-      </div>
-      <div class="stat-item">
-        <span class="stat-value">Niv. 3</span>
-        <span class="stat-label">Rally Level</span>
-      </div>
-    </div>
-
-    <!-- Barre de progression niveau -->
-    <div class="account-level">
-      <div class="account-level-header">
-        <span>Progression Niveau 3</span>
-        <span>72%</span>
-      </div>
-      <div class="account-level-bar">
-        <div class="account-level-fill" style="width: 72%"></div>
-      </div>
-      <p class="account-level-hint">Encore 280 points pour atteindre le Niveau 4 🏆</p>
-    </div>
+  <div class="account-page-header">
+    <p class="account-page-subtitle">Gérez votre identité et vos préférences.</p>
   </div>
 
-  <!-- Badges -->
-  <!-- Apparence -->
-<div class="account-section">
-  <div class="account-section-header">
-    <h4>Apparence</h4>
+  <!-- Carte de profil principale -->
+  <div class="account-profile-card">
+    <div class="account-avatar" id="bigAvatar">R</div>
+    <div class="account-identity">
+      <h3 class="account-name" id="accountName">Membre Rally</h3>
+      <p class="account-handle" id="accountEmail">—</p>
+    </div>
+    <button class="account-logout-btn" id="logoutBtn">Déconnexion</button>
   </div>
 
-  <div class="account-row">
-    <div class="account-row-icon" style="background: rgba(138, 43, 226, 0.12); color: #8A2BE2">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-      </svg>
-    </div>
-    <div class="account-row-content">
-      <div class="account-row-title">Mode sombre</div>
-      <div class="account-row-sub" id="themeSubtitle">Désactivé · Thème clair actif</div>
-    </div>
-    <label class="theme-switch" aria-label="Basculer le mode sombre">
-      <input type="checkbox" id="darkModeToggle" />
-      <span class="theme-slider"></span>
-    </label>
-  </div>
-
-  <div class="account-row">
-    <div class="account-row-icon" style="background: rgba(255, 140, 0, 0.12); color: #FF8C00">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <circle cx="12" cy="12" r="5"/>
-        <line x1="12" y1="1" x2="12" y2="3"/>
-        <line x1="12" y1="21" x2="12" y2="23"/>
-        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-        <line x1="1" y1="12" x2="3" y2="12"/>
-        <line x1="21" y1="12" x2="23" y2="12"/>
-        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
-        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-      </svg>
-    </div>
-    <div class="account-row-content">
-      <div class="account-row-title">Thème automatique</div>
-      <div class="account-row-sub">Suivre le système (clair/sombre)</div>
-    </div>
-    <label class="theme-switch" aria-label="Thème automatique">
-      <input type="checkbox" id="autoThemeToggle" />
-      <span class="theme-slider"></span>
-    </label>
-  </div>
-</div>
+  <!-- Mode sombre -->
   <div class="account-section">
     <div class="account-section-header">
-      <h4>Badges</h4>
-      <a href="#" class="account-section-link">Tout voir</a>
+      <h4>Apparence</h4>
     </div>
-    <div class="account-badges">
-      <div class="badge-item" title="Early Adopter">
-        <div class="badge-icon" style="background: linear-gradient(135deg, #FF007F, #FF8C00)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-        </div>
-        <span>Early Adopter</span>
+    <div class="account-row">
+      <div class="account-row-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </div>
-      <div class="badge-item" title="Community Builder">
-        <div class="badge-icon" style="background: linear-gradient(135deg, #8A2BE2, #00C9FF)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        </div>
-        <span>Community</span>
+      <div class="account-row-content">
+        <div class="account-row-title">Mode sombre</div>
+        <div class="account-row-sub" id="themeSubtitle">Désactivé · Thème clair actif</div>
       </div>
-      <div class="badge-item" title="Top Contributor">
-        <div class="badge-icon" style="background: linear-gradient(135deg, #FFD700, #FF8C00)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 15 9l7 .5-5.5 4.5 2 7-6.5-4-6.5 4 2-7L2 9.5 9 9z"/></svg>
-        </div>
-        <span>Top Contrib.</span>
-      </div>
-      <div class="badge-item" title="Verified">
-        <div class="badge-icon" style="background: linear-gradient(135deg, #16A34A, #00C9FF)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5L20 7"/></svg>
-        </div>
-        <span>Vérifié</span>
-      </div>
+      <label class="theme-switch" aria-label="Basculer le mode sombre">
+        <input type="checkbox" id="darkModeToggle" />
+        <span class="theme-slider"></span>
+      </label>
     </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="account-stats">
+    <div class="stat-item"><span class="stat-value">128</span><span class="stat-label">Publications</span></div>
+    <div class="stat-item"><span class="stat-value">2.4K</span><span class="stat-label">Abonnés</span></div>
+    <div class="stat-item"><span class="stat-value">342</span><span class="stat-label">Abonnements</span></div>
+    <div class="stat-item"><span class="stat-value">Niv. 3</span><span class="stat-label">Rally Level</span></div>
   </div>
 
   <!-- Sécurité -->
   <div class="account-section">
-    <div class="account-section-header">
-      <h4>Sécurité</h4>
-      <span class="account-pill account-pill-green">Protégé</span>
-    </div>
-
+    <div class="account-section-header"><h4>Sécurité</h4></div>
     <div class="account-row">
-      <div class="account-row-icon" style="background: rgba(22, 163, 74, 0.12); color: #16A34A">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-      </div>
-      <div class="account-row-content">
-        <div class="account-row-title">Mot de passe</div>
-        <div class="account-row-sub">Dernière modification il y a 12 jours</div>
-      </div>
+      <div class="account-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+      <div class="account-row-content"><div class="account-row-title">Mot de passe</div><div class="account-row-sub">Dernière modification il y a 12 jours</div></div>
       <button class="account-row-action">Changer</button>
     </div>
-
     <div class="account-row">
-      <div class="account-row-icon" style="background: rgba(138, 43, 226, 0.12); color: #8A2BE2">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
-      </div>
-      <div class="account-row-content">
-        <div class="account-row-title">Double authentification (2FA)</div>
-        <div class="account-row-sub">Activée via application d'authentification</div>
-      </div>
-      <span class="account-pill account-pill-green">Active</span>
-    </div>
-
-    <div class="account-row">
-      <div class="account-row-icon" style="background: rgba(255, 140, 0, 0.12); color: #FF8C00">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-      </div>
-      <div class="account-row-content">
-        <div class="account-row-title">Sessions actives</div>
-        <div class="account-row-sub">3 appareils connectés</div>
-      </div>
-      <button class="account-row-action">Gérer</button>
-    </div>
-
-    <div class="account-row">
-      <div class="account-row-icon" style="background: rgba(255, 0, 127, 0.12); color: #FF007F">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-      </div>
-      <div class="account-row-content">
-        <div class="account-row-title">Historique de connexion</div>
-        <div class="account-row-sub">Dernière connexion aujourd'hui à 14h12</div>
-      </div>
-      <button class="account-row-action">Voir</button>
-    </div>
-  </div>
-
-  <!-- Appareils connectés -->
-  <div class="account-section">
-    <div class="account-section-header">
-      <h4>Appareils connectés</h4>
-    </div>
-    <div class="device-item">
-      <div class="device-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-      </div>
-      <div class="device-info">
-        <div class="device-name">MacBook Pro · Chrome</div>
-        <div class="device-meta">Paris, France · <span class="device-current">Appareil actuel</span></div>
-      </div>
-      <span class="account-pill account-pill-green">Actif</span>
-    </div>
-    <div class="device-item">
-      <div class="device-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
-      </div>
-      <div class="device-info">
-        <div class="device-name">iPhone 15 · Safari</div>
-        <div class="device-meta">Paris, France · il y a 2h</div>
-      </div>
-      <button class="account-row-action">Déconnecter</button>
-    </div>
-    <div class="device-item">
-      <div class="device-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-      </div>
-      <div class="device-info">
-        <div class="device-name">Windows · Edge</div>
-        <div class="device-meta">Lyon, France · il y a 3 jours</div>
-      </div>
-      <button class="account-row-action">Déconnecter</button>
-    </div>
-  </div>
-
-  <!-- Abonnement -->
-  <div class="account-section account-subscription">
-    <div class="subscription-banner">
-      <div class="subscription-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-      </div>
-      <div class="subscription-info">
-        <h4>Rally Premium</h4>
-        <p>Badges exclusifs, analytics avancés et sans publicité.</p>
-      </div>
-      <button class="subscription-btn">Passer Premium</button>
+      <div class="account-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></div>
+      <div class="account-row-content"><div class="account-row-title">Double authentification (2FA)</div><div class="account-row-sub">Non activée</div></div>
+      <button class="account-row-action">Activer</button>
     </div>
   </div>
 
   <!-- Paramètres -->
   <div class="account-section">
-    <div class="account-section-header">
-      <h4>Paramètres</h4>
-    </div>
-
+    <div class="account-section-header"><h4>Paramètres</h4></div>
     <div class="account-row">
-      <div class="account-row-icon" style="background: rgba(138, 43, 226, 0.12); color: #8A2BE2">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      </div>
-      <div class="account-row-content">
-        <div class="account-row-title">Préférences générales</div>
-        <div class="account-row-sub">Langue, thème, notifications</div>
-      </div>
+      <div class="account-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+      <div class="account-row-content"><div class="account-row-title">Préférences générales</div><div class="account-row-sub">Langue, thème, notifications</div></div>
       <button class="account-row-action">Ouvrir</button>
     </div>
-
-    <div class="account-row">
-      <div class="account-row-icon" style="background: rgba(0, 201, 255, 0.12); color: #00C9FF">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-      </div>
-      <div class="account-row-content">
-        <div class="account-row-title">Confidentialité</div>
-        <div class="account-row-sub">Visibilité, données, publicités</div>
-      </div>
-      <button class="account-row-action">Gérer</button>
-    </div>
-
-    <div class="account-row">
-      <div class="account-row-icon" style="background: rgba(255, 140, 0, 0.12); color: #FF8C00">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-      </div>
-      <div class="account-row-content">
-        <div class="account-row-title">Centre d'aide</div>
-        <div class="account-row-sub">FAQ, support 24/7, contact</div>
-      </div>
-      <button class="account-row-action">Aide</button>
-    </div>
-
     <div class="account-row account-row-danger">
-      <div class="account-row-icon" style="background: rgba(220, 38, 38, 0.12); color: #DC2626">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-      </div>
-      <div class="account-row-content">
-        <div class="account-row-title">Supprimer mon compte</div>
-        <div class="account-row-sub">Action irréversible</div>
-      </div>
+      <div class="account-row-icon" style="color: #DC2626;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
+      <div class="account-row-content"><div class="account-row-title">Supprimer mon compte</div><div class="account-row-sub">Action irréversible</div></div>
       <button class="account-row-action account-row-action-danger">Supprimer</button>
     </div>
   </div>
 
-  <p class="account-footer">Rally v2.4.1 · © 2025 Rally Inc. · Made with ⚡ in Silicon Valley</p>
+  <p class="account-footer">Rally v2.4.1 · © 2025 Rally Inc.</p>
 </section>
-
   <!-- ===== BOTTOM NAVBAR ===== -->
   <nav class="bottom-nav" aria-label="Navigation principale">
     <button class="nav-item active" data-target="home" aria-label="Accueil">
