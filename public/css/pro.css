@@ -898,7 +898,7 @@ html.dark .theme-switch input:checked + .theme-slider { background: var(--accent
   position: absolute;
   top: 2px;
   right: 2px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2); pointer-events: none;
 }
 
 /* Si le badge est vide, on le cache */
