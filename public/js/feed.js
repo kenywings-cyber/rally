@@ -1,6 +1,5 @@
 document.addEventListener('DOMContentLoaded', async () => {
   
-  // --- 1. RÉCUPÉRATION DES VRAIS CONTACTS ---
   let humanContacts = [];
   let totalUnread = 0;
   
@@ -16,13 +15,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       online: u.online,
       isAI: false
     }));
-    
     totalUnread = humanContacts.reduce((sum, c) => sum + c.unread, 0);
   } catch (e) {
     console.error("Erreur chargement contacts", e);
   }
 
-  // --- 2. AJOUT DES IA (Modèles) ---
   const favoriteAIs = ['chatgpt', 'gemini', 'claude'];
   const aiContacts = favoriteAIs.map(id => {
     const model = window.AI_MODELS ? window.AI_MODELS.find(m => m.id === id) : null;
@@ -35,25 +32,25 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const allContacts = [...humanContacts, ...aiContacts];
 
-  // --- 3. MISE À JOUR DU BADGE "MESSAGES" (APRÈS CHARGEMENT) ---
-  const navBadge = document.querySelector('.nav-item[data-target="messages"] .nav-badge');
-  if (navBadge) {
-    if (totalUnread > 0) {
-      navBadge.textContent = totalUnread > 99 ? '99+' : totalUnread;
-      navBadge.style.display = 'flex';
-    } else {
-      navBadge.style.display = 'none';
+  // --- CRÉATION DYNAMIQUE DU BADGE ---
+  const messagesNav = document.querySelector('.nav-item[data-target="messages"]');
+  if (messagesNav && totalUnread > 0) {
+    // On cherche s'il y a déjà un badge
+    let badge = messagesNav.querySelector('.nav-badge');
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.className = 'nav-badge';
+      messagesNav.appendChild(badge);
     }
+    badge.textContent = totalUnread > 99 ? '99+' : totalUnread;
   }
 
-  // --- 4. FONCTION COULEUR PASTEL ---
   function getAvatarColor(name) {
     let hash = 0;
     for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
     return `hsl(${Math.abs(hash) % 360}, 65%, 88%)`;
   }
 
-  // --- 5. AFFICHAGE DE LA LISTE DES MESSAGES ---
   const msgList = document.getElementById('msgList');
   const msgOnlineList = document.getElementById('msgOnlineList');
 
