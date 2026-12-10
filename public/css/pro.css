@@ -889,3 +889,26 @@ html.dark .theme-switch input:checked + .theme-slider { background: var(--accent
   display: none !important;
 }
 
+
+/* =========================================
+   BADGES DE NAVIGATION (DYNAMIQUES)
+   ========================================= */
+.nav-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: #FF007F;
+  color: #FFF;
+  font-size: 10px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(255, 0, 127, 0.4);
+  pointer-events: none; /* Empêche de bloquer le clic */
+  z-index: 10;
+}
