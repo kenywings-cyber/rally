@@ -1,5 +1,5 @@
-const CACHE_NAME = 'rally-cache-v2';
-const ASSETS_TO_CACHE = [
+const CACHE_NAME = 'rally-cache-v3';
+const ASSETS = [
   '/',
   '/index.html',
   '/dashboard.html',
@@ -19,45 +19,34 @@ const ASSETS_TO_CACHE = [
   '/js/conversations.js',
   '/js/notifications.js',
   '/js/badges.js',
-  '/js/navigation.js'
+  '/js/navigation.js',
+  '/js/ai-picker.js',
+  '/js/ui-interactions.js'
 ];
 
-// Installation : on met en cache les fichiers essentiels
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => {
-      return cache.addAll(ASSETS_TO_CACHE);
-    })
+    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS))
   );
   self.skipWaiting();
 });
 
-// Activation : on supprime les anciens caches
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then(keys => {
-      return Promise.all(
-        keys.map(key => {
-          if (key !== CACHE_NAME) {
-            return caches.delete(key);
-          }
-        })
-      );
-    })
+    caches.keys().then(keys => Promise.all(
+      keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
+    ))
   );
   self.clients.claim();
 });
 
-// Interception des requêtes : Network First (pour le HTML), Cache First (pour le reste)
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
 
-  // Ne pas intercepter les requêtes API ou WebSocket
-  if (url.pathname.startsWith('/api/') || url.protocol === 'ws:') {
-    return;
-  }
+  // On ne cache pas les API
+  if (url.pathname.startsWith('/api/') || url.protocol === 'ws:') return;
 
-  // Pour les pages HTML : Network First
+  // Pages HTML : Network First (pour avoir la dernière version)
   if (event.request.headers.get('accept')?.includes('text/html')) {
     event.respondWith(
       fetch(event.request)
@@ -71,10 +60,10 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Pour les autres fichiers (CSS, JS, images) : Cache First
+  // Ressources (CSS, JS, images) : Cache First
   event.respondWith(
-    caches.match(event.request).then(cachedResponse => {
-      return cachedResponse || fetch(event.request).then(response => {
+    caches.match(event.request).then(cached => {
+      return cached || fetch(event.request).then(response => {
         const clone = response.clone();
         caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
         return response;

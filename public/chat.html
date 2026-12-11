@@ -102,5 +102,12 @@
   <script src="js/pwa.js"></script>
   <script src="js/conversations.js"></script>
   <script src="js/conversations.js"></script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/sw.js").then(reg => console.log("SW prêt", reg.scope)).catch(err => console.log("SW erreur", err));
+    });
+  }
+</script>
 </body>
 </html>
