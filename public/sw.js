@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rally-cache-v3';
+const CACHE_NAME = 'rally-cache-v4';
 const ASSETS = [
   '/',
   '/index.html',
@@ -43,10 +43,24 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
 
-  // On ne cache pas les API
+  // 1. Ne pas intercepter les API ni les WebSockets
   if (url.pathname.startsWith('/api/') || url.protocol === 'ws:') return;
 
-  // Pages HTML : Network First (pour avoir la dernière version)
+  // 2. Les images : Network First (on va toujours chercher la dernière version)
+  if (event.request.destination === 'image') {
+    event.respondWith(
+      fetch(event.request)
+        .then(response => {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+          return response;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  // 3. Les pages HTML : Network First
   if (event.request.headers.get('accept')?.includes('text/html')) {
     event.respondWith(
       fetch(event.request)
@@ -60,7 +74,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Ressources (CSS, JS, images) : Cache First
+  // 4. Le reste (CSS, JS) : Cache First
   event.respondWith(
     caches.match(event.request).then(cached => {
       return cached || fetch(event.request).then(response => {
