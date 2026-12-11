@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FF007F" />
+  <title>Chat — Rally</title>
+  <script src="js/theme.js"></script>
+  <script src="js/ai-models.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/feed.css" />
+  <link rel="stylesheet" href="css/chat.css" />
+  <link rel="stylesheet" href="css/pro.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="manifest" href="./manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Rally">
+
+</head>
+<body class="chat-body">
+
+  <!-- ===== HEADER CHAT ===== -->
+  <header class="chat-header">
+    <button class="icon-btn back-btn" id="backBtn" aria-label="Retour">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m15 18-6-6 6-6"/>
+      </svg>
+    </button>
+
+    <div class="chat-peer">
+      <div class="post-avatar a1" id="peerAvatar">
+        <img src="" alt="" id="peerAvatarImg" style="display:none;" />
+        <span id="peerAvatarText">SK</span>
+      </div>
+      <div class="peer-info">
+        <div class="peer-name" id="peerName">Sarah K.</div>
+        <div class="peer-status">
+          <span class="status-dot"></span>
+          <span id="peerStatus">En ligne</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-actions">
+      <button class="icon-btn" aria-label="Appel audio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>
+        </svg>
+      </button>
+      <button class="icon-btn" aria-label="Appel vidéo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m22 8-6 4 6 4V8z"/><rect x="2" y="6" width="14" height="12" rx="2"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== FIL DE MESSAGES ===== -->
+  <main class="chat-messages" id="chatMessages">
+<div class="chat-day">Aujourd'hui</div>
+    <!-- Les messages seront injectés par chat.js -->
+    <div class="msg-row received typing-row" id="typingRow" style="display:none">
+      <div class="bubble typing-bubble"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    </div>
+</main>
+
+  <!-- ===== BARRE DE SAISIE ===== -->
+  <form class="chat-input-bar" id="chatForm">
+    <button type="button" class="icon-btn input-btn" aria-label="Joindre un fichier">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21.44 11.05 12.25 20.24a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+      </svg>
+    </button>
+
+    <div
+      id="chatInput"
+      class="chat-input-editable"
+      contenteditable="true"
+      role="textbox"
+      aria-multiline="false"
+      aria-label="Écrire un message"
+      data-placeholder="Écrire un message…"
+      spellcheck="false"
+    ></div>
+
+    <button type="button" class="icon-btn input-btn" id="emojiBtn" aria-label="Émoji">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>
+      </svg>
+    </button>
+
+    <button type="submit" class="send-btn" id="sendBtn" disabled aria-label="Envoyer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>
+      </svg>
+    </button>
+  </form>
+
+  <script src="js/chat-viewport.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/format.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/realtime.js"></script>
+  <script src="js/conversations.js"></script>
+  <script src="js/chat.js"></script>
+  <script src="js/pwa.js"></script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+// Fil d'actualité : publication, chargement infini, likes, commentaires, temps réel.
+// Les posts de démonstration (statiques, dans dashboard.html) restent sous les vrais posts.
+document.addEventListener('DOMContentLoaded', async () => {
+  const live = document.getElementById('livePosts');
+  if (!live) return;
+
+  let me;
+  try { me = await Api.me(); } catch (e) { return; } // dashboard.js redirige déjà vers la connexion
+
+  const input = document.getElementById('composerInput');
+  const publishBtn = document.getElementById('publishBtn');
+  const loader = document.getElementById('feedLoader');
+  const endBox = document.getElementById('feedEnd');
+  const esc = Security.escapeHTML;
+
+  const HEART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+  const BUBBLE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+  const TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
+
+  // Texte -> HTML sûr, avec #hashtags colorés
+  const bodyHTML = (t) => esc(t).replace(/(^|\s)#([\p{L}\d_]{1,40})/gu, '$1<span class="tag">#$2</span>').replace(/\n/g, '<br>');
+
+  function renderPost(p) {
+    const el = document.createElement('article');
+    el.className = 'post';
+    el.dataset.postId = p.id;
+    el.dataset.ts = p.created_at;
+    const handle = '@' + String(p.author.name).toLowerCase().replace(/[^a-z0-9]/g, '');
+    el.innerHTML =
+      '<div class="post-header">' +
+        '<div class="post-avatar ' + Fmt.colorClass(p.author.id) + '">' + esc(Fmt.initials(p.author.name)) + '</div>' +
+        '<div class="post-info">' +
+          '<div class="post-author">' + esc(p.author.name) + '</div>' +
+          '<div class="post-meta">' + esc(handle) + ' · <span class="post-ago">' + esc(Fmt.ago(p.created_at)) + '</span></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="post-content">' + bodyHTML(p.body) + '</div>' +
+      '<div class="post-actions">' +
+        '<button class="action-btn' + (p.liked ? ' liked' : '') + '" data-action="like" aria-label="J\'aime">' + HEART + '<span class="like-count">' + p.likes + '</span></button>' +
+        '<button class="action-btn" data-action="comment" aria-label="Commentaires">' + BUBBLE + '<span class="comment-count">' + p.comments + '</span></button>' +
+        (p.author.id === me.id ? '<button class="action-btn" data-action="delete" aria-label="Supprimer">' + TRASH + '</button>' : '') +
+      '</div>';
+    return el;
+  }
+
+  /* ---------- Chargement (infini) ---------- */
+  let next = null, loading = false, done = false;
+  const seen = new Set();
+
+  async function loadMore() {
+    if (loading || done) return;
+    loading = true;
+    try {
+      const d = await Api.get('/api/posts?limit=20' + (next ? '&before=' + next : ''));
+      d.posts.forEach((p) => { if (!seen.has(p.id)) { seen.add(p.id); live.appendChild(renderPost(p)); } });
+      next = d.next;
+      if (!next) finish();
+    } catch (e) {
+      if (loader) loader.querySelector('span').textContent = 'Impossible de charger les publications. Réessayez plus tard.';
+    } finally { loading = false; }
+  }
+  function finish() {
+    done = true;
+    if (loader) loader.style.display = 'none';
+    if (endBox) endBox.style.display = '';
+  }
+  if (loader && 'IntersectionObserver' in window) {
+    new IntersectionObserver((entries) => { if (entries[0].isIntersecting) loadMore(); }, { rootMargin: '400px' }).observe(loader);
+  }
+  await loadMore();
+
+  /* ---------- Publier ---------- */
+  const refreshPublish = () => { publishBtn.disabled = !input.value.trim(); };
+  input.addEventListener('input', refreshPublish);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !publishBtn.disabled) publishBtn.click(); });
+  refreshPublish();
+
+  publishBtn.addEventListener('click', async () => {
+    const body = input.value.trim();
+    if (!body) return;
+    publishBtn.disabled = true;
+    try {
+      const p = await Api.post('/api/posts', { body });
+      input.value = '';
+      if (!seen.has(p.id)) { seen.add(p.id); live.prepend(renderPost(p)); }
+    } catch (e) {
+      alertToast(e.message || 'Publication impossible.');
+    }
+    refreshPublish();
+  });
+
+  function alertToast(msg) {
+    let t = document.getElementById('rallyToast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'rallyToast';
+      t.setAttribute('role', 'status');
+      t.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:99px;font-size:13px;z-index:20000;max-width:90vw;transition:opacity .2s';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg; t.style.opacity = '1';
+    clearTimeout(t._h); t._h = setTimeout(() => { t.style.opacity = '0'; }, 3000);
+  }
+  window.RallyToast = alertToast;
+
+  /* ---------- Likes / suppression (délégation : marche aussi pour les posts ajoutés plus tard) ---------- */
+  document.addEventListener('click', async (e) => {
+    const btn = e.target.closest('.post .action-btn[data-action]');
+    if (!btn) return;
+    const post = btn.closest('.post');
+    if (!post || post.closest('#rally-post-modal')) return;
+    const action = btn.dataset.action;
+
+    if (action === 'like') {
+      const count = btn.querySelector('.like-count');
+      // Posts de démonstration : simple effet local
+      if (!post.dataset.postId) {
+        const was = btn.classList.toggle('liked');
+        if (count) count.textContent = Math.max(0, (parseInt(count.textContent, 10) || 0) + (was ? 1 : -1));
+        return;
+      }
+      if (btn.dataset.busy) return;
+      btn.dataset.busy = '1';
+      const wasLiked = btn.classList.contains('liked');
+      btn.classList.toggle('liked', !wasLiked); // optimiste
+      try {
+        const r = await Api.post('/api/posts/' + post.dataset.postId + '/like');
+        btn.classList.toggle('liked', r.liked);
+        count.textContent = r.likes;
+      } catch (err) {
+        btn.classList.toggle('liked', wasLiked);
+        alertToast(err.message);
+      } finally { delete btn.dataset.busy; }
+    }
+
+    if (action === 'delete' && post.dataset.postId) {
+      if (!window.confirm('Supprimer cette publication ?')) return;
+      try {
+        await Api.del('/api/posts/' + post.dataset.postId);
+        post.remove();
+      } catch (err) { alertToast(err.message); }
+    }
+  });
+
+  /* ---------- Temps réel ---------- */
+  Realtime.on('post', (d) => {
+    const p = d.post;
+    if (!p || seen.has(p.id)) return;
+    seen.add(p.id);
+    live.prepend(renderPost(p));
+  });
+  Realtime.on('post_deleted', (d) => {
+    const el = live.querySelector('[data-post-id="' + d.id + '"]');
+    if (el) el.remove();
+  });
+  // Après une coupure : on rattrape les posts manqués
+  let wasClosed = false;
+  Realtime.on('close', () => { wasClosed = true; });
+  Realtime.on('open', async () => {
+    if (!wasClosed) return;
+    wasClosed = false;
+    try {
+      const d = await Api.get('/api/posts?limit=20');
+      d.posts.slice().reverse().forEach((p) => { if (!seen.has(p.id)) { seen.add(p.id); live.prepend(renderPost(p)); } });
+    } catch (e) {}
+  });
+
+  // "il y a 12 min" reste juste sans recharger
+  setInterval(() => {
+    live.querySelectorAll('.post').forEach((el) => {
+      const a = el.querySelector('.post-ago'); if (a) a.textContent = Fmt.ago(Number(el.dataset.ts));
+    });
+  }, 60000);
+});

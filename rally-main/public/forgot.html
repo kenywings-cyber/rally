@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mot de passe oublié — Rally</title>
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/pro.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="manifest" href="./manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Rally">
+  
+</head>
+<body>
+  <div class="auth-card">
+    <div class="logo">
+      <div class="logo-mark"></div>
+      <h1>Rally</h1>
+    </div>
+    <p class="subtitle">Réinitialisez votre mot de passe.</p>
+
+    <div class="alert" id="alert" role="alert"></div>
+
+    <form id="forgotForm" novalidate>
+      <div class="field">
+        <label for="email">Votre email</label>
+        <div class="input-wrap">
+          <input type="email" id="email" placeholder="vous@exemple.com" autocomplete="email" required />
+        </div>
+      </div>
+      <button type="submit" class="btn-primary" id="submitBtn">Envoyer le lien</button>
+    </form>
+
+    <p class="footer-link"><a href="index.html">← Retour à la connexion</a></p>
+  </div>
+
+ <script src="js/security.js"></script>
+<script src="js/api.js"></script>
+<script src="js/forgot.js"></script>
+<script src="js/pwa.js"></script> 
+  
+</body>
+</html>

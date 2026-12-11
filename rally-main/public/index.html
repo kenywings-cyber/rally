@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FF007F" />
+  <meta name="description" content="Rally — Rejoignez le mouvement." />
+  <title>Connexion — Rally</title>
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/onboarding.css" />
+  <link rel="stylesheet" href="css/pro.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="manifest" href="./manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Rally">
+  
+</head>
+<body>
+
+  <!-- ===== BARRE DE PROGRESSION GLOBALE ===== -->
+  <div class="ob-progress" id="obProgress" style="display:none">
+    <div class="ob-progress-fill" id="obProgressFill"></div>
+  </div>
+
+<!-- ============================================================
+     ÉTAPE 0 : LOGIN / SIGNUP (toggle)
+     ============================================================ -->
+<div class="auth-card" id="step-login">
+  <div class="logo">
+    <div class="logo-mark"></div>
+    <h1>Rally</h1>
+  </div>
+
+  <!-- Titre dynamique -->
+  <p class="subtitle" id="authSubtitle">Rejoignez le mouvement. Ensemble, plus fort.</p>
+
+  <div class="social-buttons">
+    <button class="social-btn" type="button" data-social="google" aria-label="Continuer avec Google">
+      <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Continuer avec Google
+    </button>
+  </div>
+
+  <div class="divider" id="authDivider">ou</div>
+
+  <div class="alert" id="alert" role="alert"></div>
+
+  <form id="loginForm" novalidate>
+    <!-- Champ nom (visible uniquement en mode signup) -->
+    <div class="field" id="signupNameField" style="display:none">
+      <label for="fullName">Nom complet</label>
+      <div class="input-wrap">
+        <input type="text" id="fullName" name="fullName" placeholder="Sarah Dupont" autocomplete="name" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="email">Email</label>
+      <div class="input-wrap">
+        <input type="email" id="email" name="email" placeholder="vous@exemple.com" autocomplete="email" required />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="password">Mot de passe</label>
+      <div class="input-wrap">
+        <input type="password" id="password" name="password" placeholder="8+ caractères" autocomplete="current-password" required minlength="8" />
+        <button type="button" class="toggle-pw" id="togglePw" aria-label="Afficher le mot de passe">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <div class="strength-bar" id="pwStrengthBar" style="display:none">
+        <div id="pwStrengthFill"></div>
+      </div>
+      <div class="strength-label" id="pwStrengthLabel"></div>
+      <div class="caps-warning" id="capsWarning">⚠ Verr. Maj. activée</div>
+    </div>
+
+    <!-- Confirmation mot de passe (signup uniquement) -->
+    <div class="field" id="signupConfirmField" style="display:none">
+      <label for="confirmPw">Confirmer le mot de passe</label>
+      <div class="input-wrap">
+        <input type="password" id="confirmPw" name="confirmPw" placeholder="••••••••" autocomplete="new-password" />
+      </div>
+    </div>
+
+    <!-- CGU (signup uniquement) -->
+    <div class="signup-terms" id="signupTerms" style="display:none">
+      <label class="signup-terms-label">
+        <input type="checkbox" id="acceptTerms" />
+        <span>J'accepte les <a href="#">Conditions d'utilisation</a> et la <a href="#">Politique de confidentialité</a> de Rally.</span>
+      </label>
+    </div>
+
+    <div class="row-between" id="loginRowBetween">
+      <label><input type="checkbox" name="remember" /> Se souvenir</label>
+      <a href="forgot.html">Mot de passe oublié ?</a>
+    </div>
+
+    <button type="submit" class="btn-primary" id="submitBtn">Se connecter</button>
+  </form>
+
+  <p class="footer-link" id="authFooterLink">
+    Pas encore de compte ? <a href="#" id="toggleAuthMode">Rejoindre Rally</a>
+  </p>
+</div><!--  -->
+  <!-- ============================================================
+       ÉTAPE 1 : VÉRIFICATION EMAIL (OTP 6 chiffres)
+       ============================================================ -->
+  <div class="ob-card" id="step-verify-email" style="display:none">
+    <div class="ob-icon-wrap" style="background: linear-gradient(135deg, #FF007F, #FF8C00)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/>
+      </svg>
+    </div>
+    <h2 class="ob-title">Vérifiez votre email</h2>
+    <p class="ob-desc">Nous avons envoyé un code à 6 chiffres à <strong id="obEmail">vous@exemple.com</strong></p>
+
+    <div class="otp-inputs" id="otpInputs">
+      <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" data-idx="0" />
+      <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" data-idx="1" />
+      <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" data-idx="2" />
+      <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" data-idx="3" />
+      <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" data-idx="4" />
+      <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" data-idx="5" />
+    </div>
+
+    <p class="ob-resend">
+      Pas reçu ? <button type="button" class="ob-link" id="resendOtp">Renvoyer le code</button>
+      <span class="ob-timer" id="resendTimer"></span>
+    </p>
+
+    <button class="btn-primary ob-btn" id="verifyEmailBtn" disabled>Vérifier</button>
+    <button type="button" class="ob-link-back" id="backToLogin1">← Retour</button>
+  </div>
+
+  <!-- ============================================================
+       ÉTAPE 2 : 2FA (Authentification à deux facteurs)
+       ============================================================ -->
+  <div class="ob-card" id="step-2fa" style="display:none">
+    <div class="ob-icon-wrap" style="background: linear-gradient(135deg, #8A2BE2, #00C9FF)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="12" r="3"/>
+      </svg>
+    </div>
+    <h2 class="ob-title">Double authentification</h2>
+    <p class="ob-desc">Saisissez le code à 6 chiffres généré par votre application d'authentification</p>
+
+    <div class="otp-inputs" id="otp2faInputs">
+      <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" data-idx="0" />
+      <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" data-idx="1" />
+      <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" data-idx="2" />
+      <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" data-idx="3" />
+      <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" data-idx="4" />
+      <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" data-idx="5" />
+    </div>
+
+    <div class="ob-2fa-methods">
+      <button type="button" class="ob-method active">App Authenticator</button>
+      <button type="button" class="ob-method">SMS</button>
+      <button type="button" class="ob-method">Clé de sécurité</button>
+    </div>
+
+    <button class="btn-primary ob-btn" id="verify2faBtn" disabled>Valider</button>
+    <button type="button" class="ob-link-back" id="backToLogin2">← Utiliser une autre méthode</button>
+  </div>
+
+  <!-- ============================================================
+       ÉTAPE 3 : BIOMÉTRIE (Face ID / Touch ID)
+       ============================================================ -->
+  <div class="ob-card ob-center" id="step-biometric" style="display:none">
+    <div class="ob-biometric-icon" id="biometricIcon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7 3H5a2 2 0 0 0-2 2v2M17 3h2a2 2 0 0 1 2 2v2M7 21H5a2 2 0 0 1-2-2v-2M17 21h2a2 2 0 0 0 2-2v-2"/>
+        <path d="M9 10a3 3 0 0 1 6 0v3M9 10v4a3 3 0 0 0 6 0v-1M12 10v5"/>
+      </svg>
+    </div>
+    <h2 class="ob-title">Activer Face ID</h2>
+    <p class="ob-desc">Connectez-vous plus vite et de manière sécurisée avec votre empreinte biométrique</p>
+
+    <button class="btn-primary ob-btn" id="enableBiometric">Activer Face ID</button>
+    <button type="button" class="ob-link-back" id="skipBiometric">Plus tard</button>
+  </div>
+
+  <!-- ============================================================
+       ÉTAPE 4 : CONSENTEMENTS (Autorisations granulaires)
+       ============================================================ -->
+  <div class="ob-card" id="step-consent" style="display:none">
+    <div class="ob-badge-step">Étape 1 sur 3</div>
+    <h2 class="ob-title">Personnalisez votre expérience</h2>
+    <p class="ob-desc">Rally utilise vos données pour améliorer votre expérience. Vous pouvez modifier ces choix à tout moment.</p>
+
+    <div class="consent-list">
+      <label class="consent-item">
+        <div class="consent-icon" style="background: linear-gradient(135deg, #FF007F, #FF8C00)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        </div>
+        <div class="consent-content">
+          <div class="consent-title">Recommandations personnalisées</div>
+          <div class="consent-sub">Utiliser votre activité pour vous suggérer du contenu pertinent.</div>
+        </div>
+        <input type="checkbox" class="consent-toggle" checked />
+      </label>
+
+      <label class="consent-item">
+        <div class="consent-icon" style="background: linear-gradient(135deg, #8A2BE2, #00C9FF)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <div class="consent-content">
+          <div class="consent-title">Accès à la localisation précise</div>
+          <div class="consent-sub">Pour vous montrer les événements près de chez vous.</div>
+        </div>
+        <input type="checkbox" class="consent-toggle" checked />
+      </label>
+
+      <label class="consent-item">
+        <div class="consent-icon" style="background: linear-gradient(135deg, #FF8C00, #FFD700)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M9 9h6v6H9z"/></svg>
+        </div>
+        <div class="consent-content">
+          <div class="consent-title">Analyse comportementale</div>
+          <div class="consent-sub">Comprendre vos habitudes pour améliorer nos services.</div>
+        </div>
+        <input type="checkbox" class="consent-toggle" />
+      </label>
+
+      <label class="consent-item">
+        <div class="consent-icon" style="background: linear-gradient(135deg, #16A34A, #00C9FF)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H4z"/><path d="M8 20h8"/></svg>
+        </div>
+        <div class="consent-content">
+          <div class="consent-title">Communications marketing</div>
+          <div class="consent-sub">Offres exclusives, nouveautés et événements Rally.</div>
+        </div>
+        <input type="checkbox" class="consent-toggle" checked />
+      </label>
+    </div>
+
+    <p class="ob-legal">
+      En continuant, vous acceptez nos <a href="#">Conditions d'utilisation</a> et notre <a href="#">Politique de confidentialité</a>.
+    </p>
+
+    <button class="btn-primary ob-btn" id="consentNext">Continuer</button>
+  </div>
+
+  <!-- ============================================================
+       ÉTAPE 5 : CONNEXIONS D'APPS TIERCES
+       ============================================================ -->
+  <div class="ob-card" id="step-connect" style="display:none">
+    <div class="ob-badge-step">Étape 2 sur 3</div>
+    <h2 class="ob-title">Connectez vos apps</h2>
+    <p class="ob-desc">Synchronisez vos autres comptes pour enrichir votre expérience Rally.</p>
+
+    <div class="app-connect-list">
+      <div class="app-connect-item">
+        <div class="app-connect-icon" style="background: linear-gradient(135deg, #FF007F, #FF8C00)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+        </div>
+        <div class="app-connect-content">
+          <div class="app-connect-title">Instagram</div>
+          <div class="app-connect-sub">Importer vos photos et stories</div>
+        </div>
+        <button class="app-connect-btn">Connecter</button>
+      </div>
+
+      <div class="app-connect-item">
+        <div class="app-connect-icon" style="background: #000">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.6 5.4a13 13 0 0 0-3.4-1.1l-.4.9a11.6 11.6 0 0 1 3.3 1.1zM12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 18.4c-4.6 0-8.4-3.8-8.4-8.4S7.4 3.6 12 3.6s8.4 3.8 8.4 8.4-3.8 8.4-8.4 8.4z"/></svg>
+        </div>
+        <div class="app-connect-content">
+          <div class="app-connect-title">TikTok</div>
+          <div class="app-connect-sub">Partager vos vidéos courtes</div>
+        </div>
+        <button class="app-connect-btn">Connecter</button>
+      </div>
+
+      <div class="app-connect-item">
+        <div class="app-connect-icon" style="background: #1DA1F2">
+          <svg viewBox="0 0 24 24" fill="#fff"><path d="M23 4.9c-.8.4-1.7.6-2.6.8 1-.6 1.7-1.5 2-2.6-.9.5-1.9.9-3 1.1-.8-.9-2-1.5-3.4-1.5-2.6 0-4.6 2.1-4.6 4.6 0 .4 0 .7.1 1.1C7.7 8.2 4.1 6.3 1.7 3.5c-.4.7-.6 1.5-.6 2.3 0 1.6.8 3 2.1 3.8-.8 0-1.5-.2-2.1-.6v.1c0 2.2 1.6 4.1 3.7 4.5-.4.1-.8.2-1.2.2-.3 0-.6 0-.9-.1.6 1.8 2.3 3.2 4.3 3.2-1.6 1.2-3.6 2-5.7 2-.4 0-.7 0-1.1-.1 2 1.3 4.5 2.1 7.1 2.1 8.5 0 13.2-7.1 13.2-13.2v-.6c.9-.6 1.7-1.5 2.3-2.4z"/></svg>
+        </div>
+        <div class="app-connect-content">
+          <div class="app-connect-title">X (Twitter)</div>
+          <div class="app-connect-sub">Synchroniser vos posts et mentions</div>
+        </div>
+        <button class="app-connect-btn">Connecter</button>
+      </div>
+
+      <div class="app-connect-item">
+        <div class="app-connect-icon" style="background: #FF0000">
+          <svg viewBox="0 0 24 24" fill="#fff"><path d="M23 7s-.2-1.6-.9-2.3c-.8-.9-1.8-.9-2.2-1-3.1-.2-7.8-.2-7.8-.2s-4.7 0-7.8.2c-.4 0-1.4 0-2.2 1C1.4 5.4 1.2 7 1.2 7S1 8.9 1 10.8v1.8c0 1.9.2 3.8.2 3.8s.2 1.6.9 2.3c.8.9 1.9.9 2.4 1 1.8.2 7.5.2 7.5.2s4.7 0 7.8-.2c.4 0 1.4 0 2.2-1 .7-.7.9-2.3.9-2.3s.2-1.9.2-3.8v-1.8c0-1.9-.2-3.8-.2-3.8zM9.5 15V8.4l6.6 3.3-6.6 3.3z"/></svg>
+        </div>
+        <div class="app-connect-content">
+          <div class="app-connect-title">YouTube</div>
+          <div class="app-connect-sub">Importer vos abonnements</div>
+        </div>
+        <button class="app-connect-btn">Connecter</button>
+      </div>
+
+      <div class="app-connect-item">
+        <div class="app-connect-icon" style="background: #1DB954">
+          <svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="7" fill="#1DB954"/><path d="M7 9c3-.8 6.5-.5 9 .8M7.5 12c2.5-.7 5.5-.4 7.5.6M8 15c2-.5 4.5-.3 6 .5" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+        </div>
+        <div class="app-connect-content">
+          <div class="app-connect-title">Spotify</div>
+          <div class="app-connect-sub">Partager vos playlists</div>
+        </div>
+        <button class="app-connect-btn">Connecter</button>
+      </div>
+    </div>
+
+    <button class="btn-primary ob-btn" id="connectNext">Continuer</button>
+    <button type="button" class="ob-link-back" id="skipConnect">Passer cette étape</button>
+  </div>
+
+  <!-- ============================================================
+       ÉTAPE 6 : PROFIL (nom, photo, bio)
+       ============================================================ -->
+  <div class="ob-card" id="step-profile" style="display:none">
+    <div class="ob-badge-step">Étape 3 sur 3</div>
+    <h2 class="ob-title">Finalisez votre profil</h2>
+    <p class="ob-desc">Ces informations aident la communauté à vous découvrir.</p>
+
+    <div class="profile-upload">
+      <div class="profile-upload-avatar" id="profilePreview">R</div>
+      <button type="button" class="profile-upload-btn">Ajouter une photo</button>
+    </div>
+
+    <div class="field">
+      <label for="obName">Nom complet</label>
+      <div class="input-wrap">
+        <input type="text" id="obName" placeholder="Votre nom" maxlength="50" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="obBio">Bio</label>
+      <div class="input-wrap">
+        <input type="text" id="obBio" placeholder="En quelques mots…" maxlength="160" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="obCity">Ville</label>
+      <div class="input-wrap">
+        <input type="text" id="obCity" placeholder="Paris, France" />
+      </div>
+    </div>
+
+    <button class="btn-primary ob-btn" id="profileFinish">Terminer</button>
+    <button type="button" class="ob-link-back" id="skipProfile">Passer cette étape</button>
+  </div>
+
+  <!-- ============================================================
+       ÉTAPE 7 : FINAL (succès)
+       ============================================================ -->
+  <div class="ob-card ob-center" id="step-success" style="display:none">
+    <div class="ob-success-check">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m5 12 5 5L20 7"/>
+      </svg>
+    </div>
+    <h2 class="ob-title">Bienvenue sur Rally !</h2>
+    <p class="ob-desc">Votre compte est prêt. Vous faites maintenant partie du mouvement.</p>
+    <button class="btn-primary ob-btn" id="goToDashboard">Découvrir Rally</button>
+  </div>
+
+  <!-- ============================================================
+       MODAL FACE ID (simulation)
+       ============================================================ -->
+  <div class="biometric-modal" id="biometricModal">
+    <div class="biometric-face">
+      <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <path d="M20 30 V20 H30" />
+        <path d="M70 20 H80 V30" />
+        <path d="M80 70 V80 H70" />
+        <path d="M30 80 H20 V70" />
+        <circle cx="35" cy="42" r="3" fill="currentColor" stroke="none"/>
+        <circle cx="65" cy="42" r="3" fill="currentColor" stroke="none"/>
+        <path d="M50 42 V55 H45" />
+        <path d="M35 68 Q50 78 65 68" />
+      </svg>
+    </div>
+    <p class="biometric-text">Face ID</p>
+    <p class="biometric-sub">Regardez l'écran</p>
+  </div>
+
+  <script src="js/security.js"></script>
+<script src="js/api.js"></script>
+<script src="js/onboarding.js"></script>
+  <script src="js/pwa.js"></script>
+</body>
+</html>
