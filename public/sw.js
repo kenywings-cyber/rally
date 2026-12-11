@@ -1,39 +1,84 @@
-const CACHE = 'rally-pwa-v5';
-const ASSETS = [
-  './', './index.html', './dashboard.html', './chat.html', './forgot.html', './reset.html',
-  './css/style.css', './css/feed.css', './css/chat.css', './css/ai.css', './css/onboarding.css', './css/pro.css',
-  './js/theme.js', './js/security.js', './js/api.js', './js/dashboard.js', './js/feed.js',
-  './js/chat.js', './js/ai.js', './js/ai-models.js', './js/onboarding.js', './js/forgot.js', './js/reset.js', './js/pwa.js',
-  './assets/icon-192.png', './assets/icon-512.png'
+const CACHE_NAME = 'rally-cache-v2';
+const ASSETS_TO_CACHE = [
+  '/',
+  '/index.html',
+  '/dashboard.html',
+  '/chat.html',
+  '/css/style.css',
+  '/css/feed.css',
+  '/css/chat.css',
+  '/css/account.css',
+  '/css/pro.css',
+  '/js/api.js',
+  '/js/theme.js',
+  '/js/dashboard.js',
+  '/js/feed.js',
+  '/js/chat.js',
+  '/js/ai.js',
+  '/js/ai-models.js',
+  '/js/conversations.js',
+  '/js/notifications.js',
+  '/js/badges.js',
+  '/js/navigation.js'
 ];
 
-self.addEventListener('install', (e) => {
-  e.waitUntil(
-    caches.open(CACHE).then((c) => Promise.all(ASSETS.map((a) => c.add(a).catch(() => {}))))
+// Installation : on met en cache les fichiers essentiels
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(cache => {
+      return cache.addAll(ASSETS_TO_CACHE);
+    })
   );
   self.skipWaiting();
 });
 
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
+// Activation : on supprime les anciens caches
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys().then(keys => {
+      return Promise.all(
+        keys.map(key => {
+          if (key !== CACHE_NAME) {
+            return caches.delete(key);
+          }
+        })
+      );
+    })
   );
+  self.clients.claim();
 });
 
-self.addEventListener('fetch', (e) => {
-  const req = e.request;
-  if (req.method !== 'GET') return;
-  const url = new URL(req.url);
-  // Jamais de cache pour l'API, le WebSocket ou les autres origines : données privées
-  if (url.origin !== location.origin || url.pathname.startsWith('/api/') || url.pathname === '/ws') return;
-  e.respondWith(
-    fetch(req)
-      .then((res) => {
-        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
-        return res;
-      })
-      .catch(() => caches.match(req))
+// Interception des requêtes : Network First (pour le HTML), Cache First (pour le reste)
+self.addEventListener('fetch', event => {
+  const url = new URL(event.request.url);
+
+  // Ne pas intercepter les requêtes API ou WebSocket
+  if (url.pathname.startsWith('/api/') || url.protocol === 'ws:') {
+    return;
+  }
+
+  // Pour les pages HTML : Network First
+  if (event.request.headers.get('accept')?.includes('text/html')) {
+    event.respondWith(
+      fetch(event.request)
+        .then(response => {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+          return response;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  // Pour les autres fichiers (CSS, JS, images) : Cache First
+  event.respondWith(
+    caches.match(event.request).then(cachedResponse => {
+      return cachedResponse || fetch(event.request).then(response => {
+        const clone = response.clone();
+        caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+        return response;
+      });
+    })
   );
 });
