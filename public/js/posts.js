@@ -13,6 +13,31 @@ document.addEventListener('DOMContentLoaded', async () => {
   const endBox = document.getElementById('feedEnd');
   const esc = Security.escapeHTML;
 
+  /* ---------- Posts courts : texte sur fond dégradé ---------- */
+  if (!document.getElementById('postCardsStyle')) {
+    const st = document.createElement('style');
+    st.id = 'postCardsStyle';
+    st.textContent =
+      '.post-content.post-card{display:flex;align-items:center;justify-content:center;text-align:center;min-height:190px;padding:26px 22px;margin:10px 0;border-radius:18px;color:#fff !important;font-size:21px;font-weight:700;line-height:1.3;letter-spacing:-.01em;text-wrap:balance;word-break:break-word;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}' +
+      '.post-content.post-card.big{font-size:27px;min-height:220px}' +
+      '.post-content.post-card .tag{color:#fff !important;text-decoration:underline;text-underline-offset:3px;opacity:.95}' +
+      '.post-content.pg0{background:linear-gradient(135deg,#E11D74,#7C3AED) !important}' +
+      '.post-content.pg1{background:linear-gradient(135deg,#EA580C,#BE185D) !important}' +
+      '.post-content.pg2{background:linear-gradient(135deg,#1D4ED8,#0E7490) !important}' +
+      '.post-content.pg3{background:linear-gradient(135deg,#047857,#0F766E) !important}' +
+      '.post-content.pg4{background:linear-gradient(135deg,#4338CA,#86198F) !important}' +
+      '.post-content.pg5{background:linear-gradient(135deg,#BE123C,#C2410C) !important}' +
+      '.post-content.pg6{background:linear-gradient(135deg,#0F172A,#475569) !important}' +
+      '.post-content.pg7{background:linear-gradient(135deg,#7E22CE,#DB2777) !important}';
+    document.head.appendChild(st);
+  }
+  const isShort = (t) => t.length <= 90 && t.indexOf('\n') === -1;
+  function makeCard(contentEl, seed, len) {
+    contentEl.classList.add('post-card', 'pg' + (Number(seed) % 8));
+    if (len <= 40) contentEl.classList.add('big');
+  }
+
+
   const HEART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
   const BUBBLE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
   const TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
@@ -41,6 +66,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         '<button class="action-btn" data-action="comment" aria-label="Commentaires">' + BUBBLE + '<span class="comment-count">' + p.comments + '</span></button>' +
         (p.author.id === me.id ? '<button class="action-btn" data-action="delete" aria-label="Supprimer">' + TRASH + '</button>' : '') +
       '</div>';
+    if (!p.image && isShort(p.body)) makeCard(el.querySelector('.post-content'), p.id, p.body.length);
+
     // Image du post : posée via le DOM (jamais en texte brut) + image locale de secours si le lien est mort
     const url = typeof p.image === 'string' && /^https:\/\/[^\s'"()<>\\]+$/.test(p.image) ? p.image : null;
     const media = el.querySelector('.post-media');
@@ -59,6 +86,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   /* ---------- Chargement (infini) ---------- */
+  document.querySelectorAll('.post:not([data-post-id])').forEach((post, i) => {
+    const c = post.querySelector('.post-content');
+    if (!c) return;
+    const onlyText = Array.prototype.every.call(post.children, (ch) => ch.matches('.post-header, .post-content, .post-actions'));
+    const txt = c.textContent.trim();
+    if (onlyText && txt && isShort(txt)) makeCard(c, i, txt.length);
+  });
+
   let next = null, loading = false, done = false;
   const seen = new Set();
 
