@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#FF007F" />
   <title>Chat — Rally</title>
-  <script src="js/theme.js"></script>
-  <script src="js/ai-models.js"></script>
-  <link rel="stylesheet" href="css/style.css" />
-  <link rel="stylesheet" href="css/feed.css" />
-  <link rel="stylesheet" href="css/chat.css" />
-  <link rel="stylesheet" href="css/pro.css" />
+  <script src="js/theme.js?v=7"></script>
+  <script src="js/ai-models.js?v=7"></script>
+  <link rel="stylesheet" href="css/style.css?v=7" />
+  <link rel="stylesheet" href="css/feed.css?v=7" />
+  <link rel="stylesheet" href="css/chat.css?v=7" />
+  <link rel="stylesheet" href="css/pro.css?v=7" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <link rel="manifest" href="./manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -60,6 +60,9 @@
   <main class="chat-messages" id="chatMessages">
 <div class="chat-day">Aujourd'hui</div>
     <!-- Les messages seront injectés par chat.js -->
+    <div class="msg-row received typing-row" id="typingRow" style="display:none">
+      <div class="bubble typing-bubble"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    </div>
 </main>
 
   <!-- ===== BARRE DE SAISIE ===== -->
@@ -95,19 +98,13 @@
     </button>
   </form>
 
-  <script src="js/chat-viewport.js"></script>
-  <script src="js/security.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/chat.js"></script>
-  <script src="js/pwa.js"></script>
-  <script src="js/conversations.js"></script>
-  <script src="js/conversations.js"></script>
-<script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("/sw.js").then(reg => console.log("SW prêt", reg.scope)).catch(err => console.log("SW erreur", err));
-    });
-  }
-</script>
+  <script src="js/chat-viewport.js?v=7"></script>
+  <script src="js/security.js?v=7"></script>
+  <script src="js/format.js?v=7"></script>
+  <script src="js/api.js?v=7"></script>
+  <script src="js/realtime.js?v=7"></script>
+  <script src="js/conversations.js?v=7"></script>
+  <script src="js/chat.js?v=7"></script>
+  <script src="js/pwa.js?v=7"></script>
 </body>
 </html>

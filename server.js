@@ -9,6 +9,7 @@ const bcrypt = require('bcryptjs');
 const cookie = require('cookie');
 const { WebSocketServer } = require('ws');
 const db = require('./db');
+const sim = require('./sim');
 
 // Sur Railway on est toujours "en production", même si NODE_ENV n'est pas défini
 const ON_RAILWAY = !!(process.env.RAILWAY_ENVIRONMENT || process.env.RAILWAY_ENVIRONMENT_NAME || process.env.RAILWAY_PUBLIC_DOMAIN);
@@ -81,7 +82,8 @@ app.use(helmet({
       styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
       fontSrc: ['https://fonts.gstatic.com'],
       imgSrc: ["'self'", 'data:', 'https://images.unsplash.com'],
-      connectSrc: ["'self'"],
+      // 'self' suffit sur les navigateurs récents ; on ajoute le ws(s):// du site pour les anciens Safari
+      connectSrc: ["'self'", (req) => (/^[a-z0-9.:-]+$/i.test(req.headers.host || '') ? (PROD ? 'wss://' : 'ws://') + req.headers.host : "'self'")],
       objectSrc: ["'none'"],
       baseUri: ["'self'"],
       formAction: ["'self'"],
@@ -137,6 +139,7 @@ app.post('/api/signup', authLimiter, wrap(async (req, res) => {
     throw e; // vraie erreur (base inaccessible, etc.) : visible dans les logs, pas masquée
   }
   const csrf = await startSession(res, id);
+  sim.welcome(id, name);
   res.status(201).json({ id, email, name, csrf });
 }));
 
@@ -417,14 +420,14 @@ const push = (uid, obj) => {
 
 app.get('/api/users', auth, wrap(async (req, res) => {
   const me = req.user.id;
-  const users = await db.many(`SELECT u.id, u.name,
+  const users = await db.many(`SELECT u.id, u.name, u.is_fake,
       (SELECT json_build_object('body', m.body, 'created_at', m.created_at) FROM messages m
         WHERE (m.from_id = $1 AND m.to_id = u.id) OR (m.from_id = u.id AND m.to_id = $1)
         ORDER BY m.id DESC LIMIT 1) AS last,
       (SELECT COUNT(*) FROM messages m WHERE m.from_id = u.id AND m.to_id = $1 AND m.read_at IS NULL) AS unread
     FROM users u WHERE u.id <> $1 ORDER BY u.name`, [me]);
   res.json(users.map((u) => ({
-    id: u.id, name: u.name, online: clients.has(u.id),
+    id: u.id, name: u.name, online: clients.has(u.id) || (!!u.is_fake && sim.isFakeOnline(u.id)),
     last: u.last || null,
     unread: u.unread
   })));
@@ -433,14 +436,15 @@ app.get('/api/users', auth, wrap(async (req, res) => {
 app.get('/api/messages/:peer', auth, wrap(async (req, res) => {
   const me = req.user.id, peerId = parseInt(req.params.peer, 10);
   const peer = Number.isSafeInteger(peerId) && peerId !== me
-    ? await db.one('SELECT id, name FROM users WHERE id = $1', [peerId]) : null;
+    ? await db.one('SELECT id, name, is_fake FROM users WHERE id = $1', [peerId]) : null;
   if (!peer) return fail(res, 404, 'Conversation introuvable.');
   const messages = await db.many(`SELECT * FROM (
       SELECT id, from_id, to_id, body, created_at FROM messages
       WHERE (from_id = $1 AND to_id = $2) OR (from_id = $2 AND to_id = $1) ORDER BY id DESC LIMIT 100
     ) t ORDER BY id ASC`, [me, peerId]);
   await db.query('UPDATE messages SET read_at = $1 WHERE from_id = $2 AND to_id = $3 AND read_at IS NULL', [Date.now(), peerId, me]);
-  res.json({ peer: { id: peer.id, name: peer.name, online: clients.has(peer.id) }, messages });
+  push(peerId, { type: 'read', by: me });
+  res.json({ peer: { id: peer.id, name: peer.name, online: clients.has(peer.id) || (!!peer.is_fake && sim.isFakeOnline(peer.id)) }, messages });
 }));
 
 app.post('/api/messages', auth, userLimiter(60), wrap(async (req, res) => {
@@ -454,6 +458,7 @@ app.post('/api/messages', auth, userLimiter(60), wrap(async (req, res) => {
     [me, to, body, created_at]);
   const message = { id, from_id: me, to_id: to, body, created_at };
   push(to, { type: 'message', message });
+  sim.onMessage(me, to, body); // si le destinataire est un faux compte, il répond
   res.status(201).json(message);
 }));
 
@@ -461,6 +466,143 @@ app.post('/api/read', auth, wrap(async (req, res) => {
   const peer = req.body.peer;
   if (!Number.isSafeInteger(peer)) return fail(res, 400, 'Requête invalide.');
   await db.query('UPDATE messages SET read_at = $1 WHERE from_id = $2 AND to_id = $3 AND read_at IS NULL', [Date.now(), peer, req.user.id]);
+  push(peer, { type: 'read', by: req.user.id });
+  res.json({ ok: true });
+}));
+
+
+/* ---------- Publications (fil d'actualité) ---------- */
+const broadcast = (obj) => { for (const set of clients.values()) for (const ws of set) if (ws.readyState === 1) ws.send(JSON.stringify(obj)); };
+const idParam = (v) => { const n = Number(v); return Number.isSafeInteger(n) && n > 0 ? n : null; };
+const clip = (t, n) => (t.length > n ? t.slice(0, n - 1) + '…' : t);
+
+// Une publication telle que le front l'attend (auteur + compteurs + "ai-je liké ?")
+const POST_SELECT = `SELECT p.id, p.body, p.image_url, p.created_at, u.id AS author_id, u.name AS author_name,
+    (SELECT COUNT(*) FROM post_likes l WHERE l.post_id = p.id) AS likes,
+    (SELECT COUNT(*) FROM post_comments c WHERE c.post_id = p.id) AS comments,
+    EXISTS(SELECT 1 FROM post_likes l WHERE l.post_id = p.id AND l.user_id = $1) AS liked
+  FROM posts p JOIN users u ON u.id = p.user_id`;
+const shapePost = (r) => ({
+  id: r.id, body: r.body, image: r.image_url || null, created_at: r.created_at,
+  author: { id: r.author_id, name: r.author_name },
+  likes: r.likes, comments: r.comments, liked: r.liked
+});
+
+async function notify(userId, actorId, type, postId, preview) {
+  if (userId === actorId || sim.isFake(userId)) return; // ni pour ses propres actions, ni pour un faux compte
+  const n = await db.one('INSERT INTO notifications(user_id, actor_id, type, post_id, preview, created_at) VALUES($1,$2,$3,$4,$5,$6) RETURNING id',
+    [userId, actorId, type, postId, preview || null, Date.now()]);
+  push(userId, { type: 'notification', id: n.id });
+}
+
+// Curseur = "dateDuDernierPost_idDuDernierPost" : stable même quand le moteur de simulation insère des posts plus anciens
+const parseCursor = (v) => {
+  const m = /^(\d{1,16})_(\d{1,16})$/.exec(String(v || ''));
+  return m ? { ts: Number(m[1]), id: Number(m[2]) } : null;
+};
+
+app.get('/api/posts', auth, wrap(async (req, res) => {
+  const me = req.user.id;
+  const cur = parseCursor(req.query.before);
+  const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 50);
+  if (!cur) await sim.catchUp().catch(() => {}); // première page : quelques posts récents si le fil est resté calme
+
+  const read = () => (cur
+    ? db.many(POST_SELECT + ' WHERE (p.created_at < $2 OR (p.created_at = $2 AND p.id < $3)) ORDER BY p.created_at DESC, p.id DESC LIMIT $4', [me, cur.ts, cur.id, limit])
+    : db.many(POST_SELECT + ' ORDER BY p.created_at DESC, p.id DESC LIMIT $2', [me, limit]));
+
+  let rows = await read();
+  if (rows.length < limit && sim.enabled()) { // fin de la base : le moteur fabrique la suite (sauvegardée, donc stable)
+    await sim.backfill(limit - rows.length);
+    rows = await read();
+  }
+  const last = rows[rows.length - 1];
+  res.json({ posts: rows.map(shapePost), next: rows.length === limit && last ? last.created_at + '_' + last.id : null });
+}));
+
+app.post('/api/posts', auth, userLimiter(12), wrap(async (req, res) => {
+  const body = String(req.body.body || '').trim();
+  if (!body || body.length > 280) return fail(res, 400, 'Publication vide ou trop longue (280 max).');
+  const { id } = await db.one('INSERT INTO posts(user_id, body, created_at) VALUES($1,$2,$3) RETURNING id', [req.user.id, body, Date.now()]);
+  const post = shapePost(await db.one(POST_SELECT + ' WHERE p.id = $2', [req.user.id, id]));
+  broadcast({ type: 'post', post: { ...post, liked: false } });
+  sim.onRealPost({ id, authorId: req.user.id, body });
+  res.status(201).json(post);
+}));
+
+app.delete('/api/posts/:id', auth, wrap(async (req, res) => {
+  const id = idParam(req.params.id);
+  if (!id) return fail(res, 404, 'Publication introuvable.');
+  const r = await db.query('DELETE FROM posts WHERE id = $1 AND user_id = $2', [id, req.user.id]);
+  if (!r.rowCount) return fail(res, 404, 'Publication introuvable.');
+  broadcast({ type: 'post_deleted', id });
+  res.json({ ok: true });
+}));
+
+// Like / unlike (bascule)
+app.post('/api/posts/:id/like', auth, userLimiter(60), wrap(async (req, res) => {
+  const me = req.user.id, id = idParam(req.params.id);
+  const post = id ? await db.one('SELECT id, user_id, body FROM posts WHERE id = $1', [id]) : null;
+  if (!post) return fail(res, 404, 'Publication introuvable.');
+  const del = await db.query('DELETE FROM post_likes WHERE post_id = $1 AND user_id = $2', [id, me]);
+  let liked = false;
+  if (!del.rowCount) {
+    await db.query('INSERT INTO post_likes(post_id, user_id, created_at) VALUES($1,$2,$3) ON CONFLICT DO NOTHING', [id, me, Date.now()]);
+    liked = true;
+    await db.query("DELETE FROM notifications WHERE type = 'like' AND post_id = $1 AND actor_id = $2", [id, me]);
+    await notify(post.user_id, me, 'like', id, clip(post.body, 80));
+  } else {
+    await db.query("DELETE FROM notifications WHERE type = 'like' AND post_id = $1 AND actor_id = $2", [id, me]);
+  }
+  const { n } = await db.one('SELECT COUNT(*) AS n FROM post_likes WHERE post_id = $1', [id]);
+  res.json({ liked, likes: n });
+}));
+
+app.get('/api/posts/:id/comments', auth, wrap(async (req, res) => {
+  const id = idParam(req.params.id);
+  if (!id) return fail(res, 404, 'Publication introuvable.');
+  const rows = await db.many(`SELECT * FROM (
+      SELECT c.id, c.body, c.created_at, u.id AS author_id, u.name AS author_name
+      FROM post_comments c JOIN users u ON u.id = c.user_id WHERE c.post_id = $1 ORDER BY c.id DESC LIMIT 100
+    ) t ORDER BY id ASC`, [id]);
+  res.json(rows.map((r) => ({ id: r.id, body: r.body, created_at: r.created_at, author: { id: r.author_id, name: r.author_name } })));
+}));
+
+app.post('/api/posts/:id/comments', auth, userLimiter(30), wrap(async (req, res) => {
+  const me = req.user.id, id = idParam(req.params.id);
+  const body = String(req.body.body || '').trim();
+  if (!body || body.length > 500) return fail(res, 400, 'Commentaire vide ou trop long (500 max).');
+  const post = id ? await db.one('SELECT id, user_id, body FROM posts WHERE id = $1', [id]) : null;
+  if (!post) return fail(res, 404, 'Publication introuvable.');
+  const c = await db.one('INSERT INTO post_comments(post_id, user_id, body, created_at) VALUES($1,$2,$3,$4) RETURNING id, created_at', [id, me, body, Date.now()]);
+  await notify(post.user_id, me, 'comment', id, clip(body, 80));
+  res.status(201).json({ id: c.id, body, created_at: c.created_at, author: { id: me, name: req.user.name } });
+}));
+
+/* ---------- Notifications ---------- */
+app.get('/api/notifications', auth, wrap(async (req, res) => {
+  const me = req.user.id;
+  const rows = await db.many(`SELECT n.id, n.type, n.post_id, n.preview, n.created_at, n.read_at, u.id AS actor_id, u.name AS actor_name
+    FROM notifications n JOIN users u ON u.id = n.actor_id
+    WHERE n.user_id = $1 ORDER BY n.id DESC LIMIT 60`, [me]);
+  const { n } = await db.one('SELECT COUNT(*) AS n FROM notifications WHERE user_id = $1 AND read_at IS NULL', [me]);
+  res.json({
+    unread: n,
+    items: rows.map((r) => ({
+      id: r.id, type: r.type, post_id: r.post_id, preview: r.preview, created_at: r.created_at,
+      read: r.read_at !== null, actor: { id: r.actor_id, name: r.actor_name }
+    }))
+  });
+}));
+
+// { id } pour une notification, ou { all: true } pour tout marquer comme lu
+app.post('/api/notifications/read', auth, wrap(async (req, res) => {
+  const me = req.user.id;
+  if (req.body.all === true) {
+    await db.query('UPDATE notifications SET read_at = $1 WHERE user_id = $2 AND read_at IS NULL', [Date.now(), me]);
+  } else if (idParam(req.body.id)) {
+    await db.query('UPDATE notifications SET read_at = $1 WHERE id = $2 AND user_id = $3 AND read_at IS NULL', [Date.now(), req.body.id, me]);
+  } else return fail(res, 400, 'Requête invalide.');
   res.json({ ok: true });
 }));
 
@@ -497,7 +639,15 @@ app.post('/api/ai', auth, userLimiter(20), wrap(async (req, res) => {
 
 /* ---------- Front statique + erreurs ---------- */
 app.use('/api', (req, res) => fail(res, 404, 'Introuvable.'));
-app.use(express.static(PUBLIC, { dotfiles: 'ignore', extensions: ['html'] }));
+app.use(express.static(PUBLIC, {
+  dotfiles: 'ignore',
+  extensions: ['html'],
+  setHeaders: (res, file) => {
+    // html/js/css/sw/manifest : toujours revalidés (réponse 304 si rien n'a changé)
+    if (/\.(html|js|css|json)$/.test(file)) res.setHeader('Cache-Control', 'no-cache');
+    else res.setHeader('Cache-Control', 'public, max-age=86400');
+  }
+}));
 app.use((err, req, res, next) => {
   if (err.type === 'entity.parse.failed' || err.status === 400) return fail(res, 400, 'Requête invalide.');
   console.error(err);
@@ -520,19 +670,24 @@ server.on('upgrade', async (req, socket, head) => {
   if (!s) { socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n'); return socket.destroy(); }
   wss.handleUpgrade(req, socket, head, (ws) => {
     ws.uid = s.id; ws.isAlive = true; ws.lastTyping = 0;
-    if (!clients.has(s.id)) clients.set(s.id, new Set());
+    const first = !clients.has(s.id);
+    if (first) clients.set(s.id, new Set());
     clients.get(s.id).add(ws);
+    if (first) broadcast({ type: 'presence', id: s.id, online: true });
     ws.on('pong', () => { ws.isAlive = true; });
     ws.on('message', (raw) => {
       let d; try { d = JSON.parse(raw); } catch { return; }
-      if (d && d.type === 'typing' && Number.isInteger(d.to) && Date.now() - ws.lastTyping > 1500) {
+      if (d && d.type === 'typing' && Number.isSafeInteger(d.to) && d.to !== ws.uid && Date.now() - ws.lastTyping > 1500) {
         ws.lastTyping = Date.now();
         push(d.to, { type: 'typing', from: ws.uid });
       }
     });
     ws.on('close', () => {
       const set = clients.get(ws.uid);
-      if (set) { set.delete(ws); if (!set.size) clients.delete(ws.uid); }
+      if (set) {
+        set.delete(ws);
+        if (!set.size) { clients.delete(ws.uid); broadcast({ type: 'presence', id: ws.uid, online: false }); }
+      }
     });
   });
 });
@@ -560,5 +715,12 @@ process.on('SIGTERM', () => {
 });
 
 db.init()
-  .then(() => server.listen(PORT, () => console.log(`Rally prêt sur le port ${PORT}${PROD ? ' (production)' : ''}`)))
+  .then(() => server.listen(PORT, () => {
+    console.log(`Rally prêt sur le port ${PORT}${PROD ? ' (production)' : ''}`);
+    // Le moteur de simulation démarre après l'ouverture du port : il ne bloque jamais le healthcheck
+    sim.init({
+      push, broadcast, notify, clients,
+      postById: async (id) => shapePost(await db.one(POST_SELECT + ' WHERE p.id = $2', [0, id]))
+    });
+  }))
   .catch((e) => { console.error('Démarrage impossible :', e.message); process.exit(1); });

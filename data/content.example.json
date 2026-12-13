@@ -1,0 +1,12 @@
+[
+  {
+    "category": "voyage",
+    "body": "Coucher de soleil sur {ville}, je n'ai pas de mots. #voyage",
+    "image": "https://exemple.com/ton-image.jpg",
+    "weight": 2
+  },
+  {
+    "category": "humour",
+    "body": "Le lundi, c'est comme le wifi : ça marche jamais quand on en a besoin."
+  }
+]

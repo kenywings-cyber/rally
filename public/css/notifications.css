@@ -5,8 +5,8 @@
   --activity-line: #eeeaf2;
   --activity-surface: #fff;
   --activity-canvas: #faf9fc;
-  --activity-accent: #8a2be2;
-  --activity-soft: #f5efff;
+  --activity-accent: var(--accent, #E5287A);
+  --activity-soft: var(--accent-soft, rgba(229, 40, 122, 0.10));
   width: min(100%, 820px);
   max-width: 820px;
   padding: clamp(18px, 3vw, 32px);
@@ -19,8 +19,8 @@ html.dark .panel[data-panel="notifs"] {
   --activity-line: #30293a;
   --activity-surface: #191420;
   --activity-canvas: #110d17;
-  --activity-accent: #c49aff;
-  --activity-soft: #2a1e39;
+  --activity-accent: var(--accent, #FF4D94);
+  --activity-soft: var(--accent-soft, rgba(255, 77, 148, 0.14));
 }
 
 .panel[data-panel="notifs"] .activity-header {

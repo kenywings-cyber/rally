@@ -70,10 +70,10 @@ document.addEventListener('DOMContentLoaded', async () => {
           item.className = 'ai-picker-item';
           item.innerHTML = `
             <div class="ai-picker-avatar" style="background: ${getAvatarColor(contact.name)}; color: #111827; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 14px;">
-              ${contact.initials}
+              ${Security.escapeHTML(contact.initials)}
             </div>
             <div class="ai-picker-info">
-              <div class="ai-picker-name">${contact.name}</div>
+              <div class="ai-picker-name">${Security.escapeHTML(contact.name)}</div>
               <div class="ai-picker-desc">${contact.hasChatted ? 'Discussion récente' : 'Nouveau contact'}</div>
             </div>
             <svg class="ai-picker-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
@@ -107,15 +107,21 @@ document.addEventListener('DOMContentLoaded', async () => {
         const item = document.createElement('div');
         item.className = 'ai-picker-item';
         item.innerHTML = `
-          <div class="ai-picker-avatar">
-            <img src="images/ai-icons/${model.icon}.jpg" alt="${model.name}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" onerror="this.style.display='none';this.parentElement.innerText='${model.name.substring(0,2)}'">
-          </div>
+          <div class="ai-picker-avatar"></div>
           <div class="ai-picker-info">
-            <div class="ai-picker-name">${model.name} <span class="ai-picker-badge">${model.badge}</span></div>
-            <div class="ai-picker-desc">${model.tagline} · ${model.company}</div>
+            <div class="ai-picker-name">${Security.escapeHTML(model.name)} <span class="ai-picker-badge">${Security.escapeHTML(model.badge)}</span></div>
+            <div class="ai-picker-desc">${Security.escapeHTML(model.tagline)} · ${Security.escapeHTML(model.company)}</div>
           </div>
           <svg class="ai-picker-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
         `;
+        // image avec repli sur les initiales (pas de onerror inline : la CSP les bloque)
+        const avBox = item.querySelector('.ai-picker-avatar');
+        const img = document.createElement('img');
+        img.alt = model.name;
+        img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;';
+        img.addEventListener('error', () => { img.remove(); avBox.textContent = model.name.substring(0, 2); });
+        img.src = 'images/ai-icons/' + model.icon + '.jpg';
+        avBox.appendChild(img);
         item.addEventListener('click', () => {
           if (!favorites.includes(model.id)) {
             favorites.push(model.id);

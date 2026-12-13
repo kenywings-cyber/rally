@@ -83,6 +83,69 @@ CREATE TABLE IF NOT EXISTS oauth_states(
   nonce TEXT NOT NULL,
   verifier TEXT NOT NULL,
   expires_at BIGINT NOT NULL);
+
+-- Publications du fil
+CREATE TABLE IF NOT EXISTS posts(
+  id BIGSERIAL PRIMARY KEY,
+  user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  body TEXT NOT NULL,
+  created_at BIGINT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_posts_user ON posts(user_id, id);
+
+CREATE TABLE IF NOT EXISTS post_likes(
+  post_id BIGINT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+  user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at BIGINT NOT NULL,
+  PRIMARY KEY(post_id, user_id));
+
+CREATE TABLE IF NOT EXISTS post_comments(
+  id BIGSERIAL PRIMARY KEY,
+  post_id BIGINT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+  user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  body TEXT NOT NULL,
+  created_at BIGINT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_comments_post ON post_comments(post_id, id);
+
+-- Notifications (like, commentaire) : user_id = celui qui reçoit, actor_id = celui qui agit
+CREATE TABLE IF NOT EXISTS notifications(
+  id BIGSERIAL PRIMARY KEY,
+  user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  actor_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  type TEXT NOT NULL,
+  post_id BIGINT REFERENCES posts(id) ON DELETE CASCADE,
+  preview TEXT,
+  created_at BIGINT NOT NULL,
+  read_at BIGINT);
+CREATE INDEX IF NOT EXISTS idx_notif_user ON notifications(user_id, id);
+
+-- ===== Simulation (faux comptes, faux posts) : tout est marqué is_fake pour pouvoir le retirer d'un coup =====
+ALTER TABLE users ADD COLUMN IF NOT EXISTS is_fake BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS persona TEXT;
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS image_url TEXT;
+CREATE INDEX IF NOT EXISTS idx_posts_time ON posts(created_at, id);
+
+-- Banque de contenus : on peut la gonfler à tout moment (data/content.json ou scripts/import-content.js)
+CREATE TABLE IF NOT EXISTS content_bank(
+  id BIGSERIAL PRIMARY KEY,
+  key TEXT UNIQUE NOT NULL,
+  category TEXT NOT NULL,
+  body TEXT NOT NULL,
+  image_url TEXT,
+  weight INTEGER NOT NULL DEFAULT 1,
+  uses INTEGER NOT NULL DEFAULT 0,
+  last_used_at BIGINT,
+  active BOOLEAN NOT NULL DEFAULT TRUE,
+  checked_at BIGINT,
+  created_at BIGINT NOT NULL);
+
+-- Banque de réponses (messages privés avec les faux comptes, commentaires)
+CREATE TABLE IF NOT EXISTS reply_bank(
+  id BIGSERIAL PRIMARY KEY,
+  key TEXT UNIQUE NOT NULL,
+  kind TEXT NOT NULL,
+  keywords TEXT,
+  body TEXT NOT NULL,
+  active BOOLEAN NOT NULL DEFAULT TRUE);
 `;
 
 async function init() {

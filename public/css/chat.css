@@ -380,7 +380,7 @@ body.chat-body.vv { bottom: auto; height: var(--app-h); }
   min-height: 0 !important;
   max-height: none !important;
   border-radius: 18px;
-  background-image: url('https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=900&h=750&fit=crop&q=85');
+  background-image: url('https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=900&h=750&fit=crop&q=85'), url('/images/demo/p5.svg');
   background-color: #E5E5E5;
   background-size: cover;
   background-position: center;
@@ -1252,12 +1252,12 @@ html.dark .bubble-gallery .bubble-meta {
 
 /* Vignette 1 — Image Unsplash "tech" */
 .bubble-video .video-thumb.v1 {
-  background-image: url('https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=800&h=450&fit=crop&q=80');
+  background-image: url('https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=800&h=450&fit=crop&q=80'), url('/images/demo/p6.svg');
 }
 
 /* Vignette 2 — Image Unsplash "vidéo production" */
 .bubble-video .video-thumb.v2 {
-  background-image: url('https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=800&h=450&fit=crop&q=80');
+  background-image: url('https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=800&h=450&fit=crop&q=80'), url('/images/demo/p1.svg');
 }
 
 /* Overlay gradient sombre pour lisibilité du bouton play */
@@ -1484,12 +1484,12 @@ html.dark .bubble-video .video-meta {
 
 /* Vignette 1 — image tech */
 .bubble-video .video-thumb.v1 {
-  background-image: url('https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=800&h=450&fit=crop&q=80');
+  background-image: url('https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=800&h=450&fit=crop&q=80'), url('/images/demo/p2.svg');
 }
 
 /* Vignette 2 — image production vidéo */
 .bubble-video .video-thumb.v2 {
-  background-image: url('https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=800&h=450&fit=crop&q=80');
+  background-image: url('https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=800&h=450&fit=crop&q=80'), url('/images/demo/p3.svg');
 }
 
 /* Overlay sombre en bas pour lisibilité */

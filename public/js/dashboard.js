@@ -28,6 +28,21 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (accountEmail) accountEmail.textContent = me.email;
   if (bigAvatar) bigAvatar.textContent = initial;
   if (userAvatar) userAvatar.textContent = initial;
+  const composerAvatar = document.getElementById('composerAvatar');
+  if (composerAvatar) { composerAvatar.textContent = initial; composerAvatar.classList.remove('a1'); composerAvatar.classList.add(Fmt.colorClass(me.id)); }
+
+  // Les autres scripts (posts, notifications…) récupèrent l'utilisateur ici
+  window.RallyMe = me;
+  document.dispatchEvent(new CustomEvent('rally:me', { detail: me }));
+
+  // Clic sur son avatar (en haut) = onglet Compte
+  const topAvatar = document.getElementById('userAvatar');
+  if (topAvatar) topAvatar.addEventListener('click', () => {
+    const t = document.querySelector('.nav-item[data-target="account"]'); if (t) t.click();
+  });
+
+  // Connexion temps réel (messages, posts, notifications)
+  Realtime.start();
 
   // --- Gestion du thème sombre ---
   const darkModeToggle = document.getElementById('darkModeToggle');
@@ -54,8 +69,4 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  // --- Initialisation des notifications (si le fichier existe) ---
-  if (typeof initNotifications === 'function') {
-    initNotifications();
-  }
 });

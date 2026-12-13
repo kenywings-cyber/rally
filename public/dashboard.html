@@ -5,12 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#FF007F" />
   <title>Rally — Le mouvement</title>
-  <script src="js/theme.js"></script>
-  <script src="js/ai-models.js"></script>
-  <link rel="stylesheet" href="css/style.css" />
-  <link rel="stylesheet" href="css/ai.css" />
-  <link rel="stylesheet" href="css/feed.css" />
-  <link rel="stylesheet" href="css/account.css" />
+  <script src="js/theme.js?v=7"></script>
+  <script src="js/ai-models.js?v=7"></script>
+  <link rel="stylesheet" href="css/style.css?v=7" />
+  <link rel="stylesheet" href="css/ai.css?v=7" />
+  <link rel="stylesheet" href="css/feed.css?v=7" />
+  <link rel="stylesheet" href="css/account.css?v=7" />
+  <link rel="stylesheet" href="css/notifications.css?v=7" />
+  <link rel="stylesheet" href="css/pro.css?v=7" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <link rel="manifest" href="./manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -35,11 +37,11 @@
     </div>
 
     <div class="nav-actions">
-      <button class="icon-btn" aria-label="Notifications">
+      <button class="icon-btn" id="bellBtn" aria-label="Notifications">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
         </svg>
-        <span class="badge">3</span>
+        <span class="badge" id="bellBadge" style="display:none">0</span>
       </button>
       <div class="avatar-mini" id="userAvatar" title="Mon compte">R</div>
     </div>
@@ -115,6 +117,10 @@
   <span class="ptr-text" id="ptrText">Tirer pour actualiser</span>
 </div>
 
+  <!-- Vraies publications (injectées par posts.js) -->
+  <div id="livePosts"></div>
+
+  <!-- ===== Posts de démonstration (statiques) ===== -->
   <!-- ===== POST 1 : Texte + image (Twitter) ===== -->
   <article class="post">
     <div class="post-header">
@@ -727,7 +733,7 @@
     </div>
     <div class="video-grid">
       <div class="video-card">
-        <div class="video-card-thumb" style="background-image: url('https://images.unsplash.com/photo-1531482615713-2afd69097998?w=600&h=340&fit=crop&q=80')">
+        <div class="video-card-thumb" style="background-image: url('https://images.unsplash.com/photo-1531482615713-2afd69097998?w=600&h=340&fit=crop&q=80'), url('/images/demo/p4.svg')">
           <div class="video-card-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
           <div class="video-card-duration">12:47</div>
         </div>
@@ -737,7 +743,7 @@
         </div>
       </div>
       <div class="video-card">
-        <div class="video-card-thumb" style="background-image: url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=600&h=340&fit=crop&q=80')">
+        <div class="video-card-thumb" style="background-image: url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=600&h=340&fit=crop&q=80'), url('/images/demo/p5.svg')">
           <div class="video-card-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
           <div class="video-card-duration">8:22</div>
         </div>
@@ -794,28 +800,28 @@
       <a href="#" class="explore-section-link">Tout voir</a>
     </div>
     <div class="place-grid">
-      <div class="place-card" style="background-image: url('https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=600&h=400&fit=crop&q=80')">
+      <div class="place-card" style="background-image: url('https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=600&h=400&fit=crop&q=80'), url('/images/demo/p6.svg')">
         <div class="place-overlay"></div>
         <div class="place-info">
           <div class="place-name">Paris</div>
           <div class="place-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>12.4K posts</div>
         </div>
       </div>
-      <div class="place-card" style="background-image: url('https://images.unsplash.com/photo-1585208798174-6cedd86e019a?w=600&h=400&fit=crop&q=80')">
+      <div class="place-card" style="background-image: url('https://images.unsplash.com/photo-1585208798174-6cedd86e019a?w=600&h=400&fit=crop&q=80'), url('/images/demo/p1.svg')">
         <div class="place-overlay"></div>
         <div class="place-info">
           <div class="place-name">Lisbonne</div>
           <div class="place-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>8.7K posts</div>
         </div>
       </div>
-      <div class="place-card" style="background-image: url('https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&h=400&fit=crop&q=80')">
+      <div class="place-card" style="background-image: url('https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&h=400&fit=crop&q=80'), url('/images/demo/p2.svg')">
         <div class="place-overlay"></div>
         <div class="place-info">
           <div class="place-name">Londres</div>
           <div class="place-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>5.2K posts</div>
         </div>
       </div>
-      <div class="place-card" style="background-image: url('https://images.unsplash.com/photo-1506929562872-bb421503ef21?w=600&h=400&fit=crop&q=80')">
+      <div class="place-card" style="background-image: url('https://images.unsplash.com/photo-1506929562872-bb421503ef21?w=600&h=400&fit=crop&q=80'), url('/images/demo/p3.svg')">
         <div class="place-overlay"></div>
         <div class="place-info">
           <div class="place-name">Barcelone</div>
@@ -858,10 +864,8 @@
 
   <div class="notif-filters" id="notifFilters">
     <button class="notif-filter active" data-filter="all">Tout</button>
-    <button class="notif-filter" data-filter="likes">Likes</button>
-    <button class="notif-filter" data-filter="comments">Commentaires</button>
-    <button class="notif-filter" data-filter="follows">Abonnés</button>
-    <button class="notif-filter" data-filter="mentions">Mentions</button>
+    <button class="notif-filter" data-filter="like">Likes</button>
+    <button class="notif-filter" data-filter="comment">Commentaires</button>
   </div>
 
   <div id="notifContainer">
@@ -999,14 +1003,7 @@
     </button>
   </nav>
 
-  <script src="js/security.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/dashboard.js"></script>
-  <script src="js/feed.js"></script>
-  <script src="js/ai.js"></script>
- <script src="js/pwa.js"></script>
 
-<script src="js/ui-interactions.js"></script>
   
 <!-- LIGHTBOX (Zoom images) -->
 <div id="rally-lightbox" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); backdrop-filter:blur(5px); z-index:9999; align-items:center; justify-content:center; opacity:0; transition:opacity 0.3s ease;">
@@ -1042,26 +1039,29 @@
         <h4 style="font-size:14px; margin:0 0 12px;">Commentaires</h4>
         <div id="post-modal-comments"></div>
         <div style="display:flex; gap:8px; margin-top:12px;">
-          <input type="text" placeholder="Écrire un commentaire..." style="flex:1; border:1px solid #E5E7EB; border-radius:99px; padding:8px 16px; font-size:14px;">
-          <button style="background:#FF007F; color:white; border:none; border-radius:50%; width:36px; height:36px; display:flex; align-items:center; justify-content:center; cursor:pointer;">↑</button>
+          <input type="text" id="postCommentInput" maxlength="500" placeholder="Écrire un commentaire..." style="flex:1; border:1px solid #E5E7EB; border-radius:99px; padding:8px 16px; font-size:14px;">
+          <button id="postCommentSend" type="button" aria-label="Envoyer" style="background:#FF007F; color:white; border:none; border-radius:50%; width:36px; height:36px; display:flex; align-items:center; justify-content:center; cursor:pointer;">↑</button>
         </div>
       </div>
     </div>
     <button id="closePostBtn" style="margin-top:10px; padding:12px; border-radius:99px; font-size:14px; font-weight:600; border:none; cursor:pointer; background:#F3F4F6; color:#111827; flex-shrink:0;">Fermer</button>
   </div>
 </div>
-  <script src="js/notifications.js"></script>
-  <script src="js/navigation.js"></script>
-  <script src="js/badges.js"></script>
-  <script src="js/ai-picker.js"></script>
-  <script src="js/conversations.js"></script>
-  <script src="js/conversations.js"></script>
-<script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("/sw.js").then(reg => console.log("SW enregistré", reg.scope)).catch(err => console.log("SW erreur", err));
-    });
-  }
-</script>
+
+  <script src="js/security.js?v=7"></script>
+  <script src="js/format.js?v=7"></script>
+  <script src="js/api.js?v=7"></script>
+  <script src="js/realtime.js?v=7"></script>
+  <script src="js/conversations.js?v=7"></script>
+  <script src="js/dashboard.js?v=7"></script>
+  <script src="js/feed.js?v=7"></script>
+  <script src="js/ai.js?v=7"></script>
+  <script src="js/ui-interactions.js?v=7"></script>
+  <script src="js/posts.js?v=7"></script>
+  <script src="js/notifications.js?v=7"></script>
+  <script src="js/navigation.js?v=7"></script>
+  <script src="js/badges.js?v=7"></script>
+  <script src="js/ai-picker.js?v=7"></script>
+  <script src="js/pwa.js?v=7"></script>
 </body>
 </html>
