@@ -138,6 +138,13 @@ CREATE TABLE IF NOT EXISTS content_bank(
   checked_at BIGINT,
   created_at BIGINT NOT NULL);
 
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS media_type TEXT;
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS media_id TEXT;
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS media_aspect TEXT;
+ALTER TABLE content_bank ADD COLUMN IF NOT EXISTS media_type TEXT;
+ALTER TABLE content_bank ADD COLUMN IF NOT EXISTS media_id TEXT;
+ALTER TABLE content_bank ADD COLUMN IF NOT EXISTS media_aspect TEXT;
+
 -- Banque de réponses (messages privés avec les faux comptes, commentaires)
 CREATE TABLE IF NOT EXISTS reply_bank(
   id BIGSERIAL PRIMARY KEY,

@@ -6,7 +6,24 @@
     "weight": 2
   },
   {
+    "category": "musique",
+    "body": "Celle-ci tourne en boucle chez moi cette semaine 🎶",
+    "media": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+  },
+  {
     "category": "humour",
-    "body": "Le lundi, c'est comme le wifi : ça marche jamais quand on en a besoin."
+    "body": "Ce short m'a achevé 😂",
+    "media": "https://www.youtube.com/shorts/IDDE11CARACTERES"
+  },
+  {
+    "category": "lifestyle",
+    "body": "Format carré, parce que pourquoi pas.",
+    "media": "https://youtu.be/dQw4w9WgXcQ",
+    "aspect": "1:1"
+  },
+  {
+    "category": "musique",
+    "body": "Ma playlist du moment sur Spotify.",
+    "media": "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M"
   }
 ]

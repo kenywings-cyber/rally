@@ -3,7 +3,7 @@
 //  - HTML / JS / CSS   : réseau d'abord (repli sur le cache hors ligne) => toujours des fichiers cohérents entre eux
 //  - images            : cache tout de suite ET rafraîchi en arrière-plan
 //  - /api et /ws       : jamais interceptés
-const CACHE_NAME = 'rally-cache-v7';
+const CACHE_NAME = 'rally-cache-v8';
 const ASSETS = [
   '/', '/index.html', '/dashboard.html', '/chat.html', '/manifest.json',
   '/css/style.css', '/css/feed.css', '/css/chat.css', '/css/account.css', '/css/ai.css',

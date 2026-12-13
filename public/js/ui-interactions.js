@@ -72,7 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const cSend = document.getElementById('postCommentSend');
     let currentPostEl = null;
 
-    const closePost = () => { postOverlay.style.display = 'none'; currentPostEl = null; };
+    const closePost = () => { if (window.RallyStopMedia) window.RallyStopMedia(); postOverlay.style.display = 'none'; currentPostEl = null; };
     document.getElementById('closePostBtn').addEventListener('click', closePost);
     document.getElementById('closePostHandle').addEventListener('click', closePost);
     postOverlay.addEventListener('click', (e) => { if (e.target === postOverlay) closePost(); });
@@ -87,8 +87,8 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('post-modal-header').innerHTML = header.innerHTML;
       const modalBody = document.getElementById('post-modal-body');
       modalBody.innerHTML = postEl.querySelector('.post-content')?.innerHTML || '';
-      const pic = postEl.querySelector('.post-image');
-      if (pic) modalBody.appendChild(pic.cloneNode(true));
+      const pic = postEl.querySelector('.post-image, .post-video, .post-audio');
+      if (pic) { const c = pic.cloneNode(true); c.classList.remove('playing'); const f = c.querySelector('iframe'); if (f) f.remove(); modalBody.appendChild(c); }
       document.getElementById('post-modal-stats').innerHTML = postEl.querySelector('.post-actions')?.innerHTML || '';
       const id = postEl.dataset.postId;
       if (id) {
@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const post = e.target.closest('.post');
       if (!post || post.closest('#rally-post-modal')) return;
       const commentBtn = e.target.closest('[data-action="comment"]');
-      if (!commentBtn && e.target.closest('button, .image-cell, .photo-cell, .post-image, .post-avatar, .post-author, .video-thumb, .voice-play, .music-play')) return;
+      if (!commentBtn && e.target.closest('button, iframe, .post-video, .post-audio, .image-cell, .photo-cell, .post-image, .post-avatar, .post-author, .video-thumb, .voice-play, .music-play')) return;
       openPost(post, !!commentBtn);
     });
 

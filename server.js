@@ -10,6 +10,7 @@ const cookie = require('cookie');
 const { WebSocketServer } = require('ws');
 const db = require('./db');
 const sim = require('./sim');
+const media = require('./media');
 
 // Sur Railway on est toujours "en production", même si NODE_ENV n'est pas défini
 const ON_RAILWAY = !!(process.env.RAILWAY_ENVIRONMENT || process.env.RAILWAY_ENVIRONMENT_NAME || process.env.RAILWAY_PUBLIC_DOMAIN);
@@ -75,13 +76,18 @@ const app = express();
 if (PROD) app.set('trust proxy', 1);
 app.get('/healthz', (req, res) => res.type('text').send('ok')); // utilisé par Railway
 app.use(helmet({
+  // YouTube refuse de lire une vidéo intégrée si la page n'envoie aucun Referer (helmet met no-referrer par défaut)
+  referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
       scriptSrc: ["'self'"],
       styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
       fontSrc: ['https://fonts.gstatic.com'],
-      imgSrc: ["'self'", 'data:', 'https://images.unsplash.com'],
+      // toutes les images https : la banque de contenus peut venir de n'importe quel site (les utilisateurs, eux, ne peuvent pas injecter d'images)
+      imgSrc: ["'self'", 'data:', 'https:'],
+      // lecteurs intégrés : seulement YouTube (sans cookies) et Spotify
+      frameSrc: ['https://www.youtube-nocookie.com', 'https://open.spotify.com'],
       // 'self' suffit sur les navigateurs récents ; on ajoute le ws(s):// du site pour les anciens Safari
       connectSrc: ["'self'", (req) => (/^[a-z0-9.:-]+$/i.test(req.headers.host || '') ? (PROD ? 'wss://' : 'ws://') + req.headers.host : "'self'")],
       objectSrc: ["'none'"],
@@ -477,13 +483,15 @@ const idParam = (v) => { const n = Number(v); return Number.isSafeInteger(n) && 
 const clip = (t, n) => (t.length > n ? t.slice(0, n - 1) + '…' : t);
 
 // Une publication telle que le front l'attend (auteur + compteurs + "ai-je liké ?")
-const POST_SELECT = `SELECT p.id, p.body, p.image_url, p.created_at, u.id AS author_id, u.name AS author_name,
+const POST_SELECT = `SELECT p.id, p.body, p.image_url, p.media_type, p.media_id, p.media_aspect, p.created_at, u.id AS author_id, u.name AS author_name,
     (SELECT COUNT(*) FROM post_likes l WHERE l.post_id = p.id) AS likes,
     (SELECT COUNT(*) FROM post_comments c WHERE c.post_id = p.id) AS comments,
     EXISTS(SELECT 1 FROM post_likes l WHERE l.post_id = p.id AND l.user_id = $1) AS liked
   FROM posts p JOIN users u ON u.id = p.user_id`;
 const shapePost = (r) => ({
-  id: r.id, body: r.body, image: r.image_url || null, created_at: r.created_at,
+  id: r.id, body: r.body, image: r.image_url || null,
+  media: r.media_type && r.media_id ? { type: r.media_type, id: r.media_id, aspect: r.media_aspect || '16:9' } : null,
+  created_at: r.created_at,
   author: { id: r.author_id, name: r.author_name },
   likes: r.likes, comments: r.comments, liked: r.liked
 });
@@ -521,12 +529,17 @@ app.get('/api/posts', auth, wrap(async (req, res) => {
 }));
 
 app.post('/api/posts', auth, userLimiter(12), wrap(async (req, res) => {
-  const body = String(req.body.body || '').trim();
-  if (!body || body.length > 280) return fail(res, 400, 'Publication vide ou trop longue (280 max).');
-  const { id } = await db.one('INSERT INTO posts(user_id, body, created_at) VALUES($1,$2,$3) RETURNING id', [req.user.id, body, Date.now()]);
+  let body = String(req.body.body || '').trim();
+  // Vidéo / musique : lien YouTube ou Spotify dans le champ media_url, ou collé directement dans le texte
+  let m = req.body.media_url ? media.parseMedia(String(req.body.media_url)) : null;
+  if (!m) { const ex = media.extractFromText(body); if (ex.media) { m = ex.media; body = ex.text; } }
+  if ((!body && !m) || body.length > 280) return fail(res, 400, 'Publication vide ou trop longue (280 max).');
+  const { id } = await db.one(
+    'INSERT INTO posts(user_id, body, media_type, media_id, media_aspect, created_at) VALUES($1,$2,$3,$4,$5,$6) RETURNING id',
+    [req.user.id, body, m ? m.type : null, m ? m.id : null, m ? m.aspect : null, Date.now()]);
   const post = shapePost(await db.one(POST_SELECT + ' WHERE p.id = $2', [req.user.id, id]));
   broadcast({ type: 'post', post: { ...post, liked: false } });
-  sim.onRealPost({ id, authorId: req.user.id, body });
+  sim.onRealPost({ id, authorId: req.user.id, body: body || 'une vidéo' });
   res.status(201).json(post);
 }));
 

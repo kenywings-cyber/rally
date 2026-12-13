@@ -46,7 +46,10 @@ const TOKENS = {
 };
 
 /* ---------- Banque de posts ---------- */
-const C = (category, body, image = null, weight = 1) => ({ category, body, image, weight });
+const C = (category, body, image = null, weight = 1, media = null, aspect = null) => ({ category, body, image, weight, media, aspect });
+// Vidéo YouTube : on ne stocke que l'identifiant. aspect : '16:9' (défaut), '9:16' (Shorts), '1:1', '4:5', '4:3', '21:9'
+const Y = (id) => 'https://www.youtube.com/watch?v=' + id;
+const V = (category, body, id, aspect = '16:9', weight = 1) => C(category, body, null, weight, Y(id), aspect);
 const CONTENT = [
   // tech
   C('tech', "Petit retour d'expérience : j'ai passé la semaine à automatiser mes tâches répétitives avec quelques scripts. Résultat : 6 h gagnées. Ça vaut vraiment le coup de s'y mettre. #productivité"),
@@ -128,7 +131,21 @@ const CONTENT = [
   C('communaute', 'Petit rappel bienveillant : un message sympa envoyé aujourd’hui peut changer la journée de quelqu’un.', null, 2),
   C('communaute', 'Bienvenue aux nouveaux arrivés sur Rally ! N’hésitez pas à poser vos questions, on est là.'),
   C('communaute', 'Ce que j’aime ici : on discute vraiment, on ne fait pas que défiler.'),
-  C('communaute', 'Qui est dispo pour un café virtuel ce {jour} ? On parle projets, passions, tout ce que vous voulez.')
+  C('communaute', 'Qui est dispo pour un café virtuel ce {jour} ? On parle projets, passions, tout ce que vous voulez.'),
+
+  // ----- vidéos YouTube (lecteur intégré, aucune vidéo hébergée chez nous) -----
+  V('tech', 'La toute première vidéo publiée sur YouTube. Ça ne date pas d’hier et on la regarde encore. #histoire', 'jNQXAC9IVRw', '4:3'),
+  V('humour', 'Pause animation du jour : un lapin géant, des rongeurs insolents, et un film libre de droits. #cinéma', 'aqz-KE-bpKQ', '16:9', 2),
+  V('lifestyle', 'Un court-métrage open source qui m’a vraiment ému. Regardez jusqu’à la fin. #cinéma', 'eRsGyueVLvQ', '16:9', 2),
+  V('humour', 'Ressortie du dimanche : Big Buck Bunny, parce qu’on a tous besoin d’un peu de douceur.', 'YE7VzlLtp-4'),
+  V('communaute', 'Vidéo du jour à partager avec quelqu’un qui en a besoin. Dites-moi si vous aimez 💛', 'aqz-KE-bpKQ'),
+  // ----- musique (YouTube) -----
+  V('musique', 'Je vous préviens : cette chanson va rester dans votre tête toute la journée 🎶 #musique', 'dQw4w9WgXcQ', '16:9', 2),
+  V('musique', 'Qui se souvient de l’été où tout le monde dansait comme ça ? #nostalgie', '9bZkp7q19f0'),
+  V('musique', 'Playlist du jour : celle-ci, c’est un classique qui ne vieillit pas. #musique', 'fJ9rUzIMcZQ'),
+  V('musique', 'Impossible de ne pas chanter le refrain. Vous aussi ? 🎤', 'JGwWNGJdvx8'),
+  V('musique', 'Pour ceux qui ont besoin de faire une pause et de respirer un peu. #musique', 'RgKAFK5djSk'),
+  V('musique', 'Une chanson que j’ai écoutée en boucle cette semaine. Je ne m’en lasse pas.', 'kJQP7kiw5Fk')
 ];
 
 /* ---------- Réponses : mots-clés qui déclenchent chaque famille (sans accents) ---------- */

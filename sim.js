@@ -17,6 +17,7 @@ const fs = require('fs');
 const path = require('path');
 const db = require('./db');
 const DATA = require('./sim-data');
+const media = require('./media');
 
 const ENABLED = process.env.SIM_ENABLED !== 'false';
 const MAX_POSTS = parseInt(process.env.SIM_MAX_POSTS, 10) || 3000;
@@ -89,20 +90,27 @@ async function loadFakes() {
   fakeIds = new Set(fakes.map((f) => f.id));
 }
 
-const validImage = (u) => typeof u === 'string' && /^https:\/\/[^\s'"()<>\\]{3,480}$/.test(u);
-
-// rows : [{ category, body, image?, weight? }] — ajoute sans doublons, retourne le nombre ajouté
+// rows : [{ category, body, image?, media?, video?, spotify?, aspect?, weight? }]
+// `media` accepte n'importe quel lien YouTube / Spotify / image ; `aspect` : 16:9, 9:16, 1:1, 4:5, 4:3, 21:9
 async function importContent(rows) {
   let added = 0;
   for (const r of rows || []) {
     const body = String((r && r.body) || '').trim();
     const category = norm(String((r && r.category) || 'lifestyle')).replace(/[^a-z0-9_-]/g, '') || 'lifestyle';
     if (!body || body.length > 280) continue;
-    const image = validImage(r.image || r.image_url) ? (r.image || r.image_url) : null;
+    let image = null, m = null;
+    for (const cand of [r.media, r.video, r.spotify, r.music, r.image, r.image_url]) {
+      if (!cand) continue;
+      const parsed = media.parseMedia(cand, r.aspect);
+      if (parsed && !m) m = parsed;
+      else if (!parsed && !image && media.validImage(cand)) image = cand;
+    }
+    if (m && m.type === 'youtube' && r.aspect) m.aspect = media.ASPECTS.includes(r.aspect) ? r.aspect : m.aspect;
     const weight = Math.min(10, Math.max(1, parseInt(r.weight, 10) || 1));
     const res = await db.query(
-      'INSERT INTO content_bank(key, category, body, image_url, weight, created_at) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT (key) DO NOTHING',
-      [sha(category + '|' + body + '|' + (image || '')), category, body, image, weight, Date.now()]
+      'INSERT INTO content_bank(key, category, body, image_url, media_type, media_id, media_aspect, weight, created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT (key) DO NOTHING',
+      [sha(category + '|' + body + '|' + (image || '') + (m ? '|' + m.type + ':' + m.id : '')), category, body, image,
+        m ? m.type : null, m ? m.id : null, m ? m.aspect : null, weight, Date.now()]
     );
     added += res.rowCount || 0;
   }
@@ -144,8 +152,12 @@ async function seedBanks() {
 }
 
 async function reloadBank() {
-  bank = (await db.many('SELECT id, category, body, image_url, weight, uses FROM content_bank WHERE active = TRUE'))
-    .map((r) => ({ id: r.id, category: r.category, body: r.body, image: r.image_url, weight: r.weight, uses: r.uses }));
+  bank = (await db.many('SELECT id, category, body, image_url, media_type, media_id, media_aspect, weight, uses FROM content_bank WHERE active = TRUE'))
+    .map((r) => ({
+      id: r.id, category: r.category, body: r.body, image: r.image_url,
+      media: r.media_type && r.media_id ? { type: r.media_type, id: r.media_id, aspect: r.media_aspect || '16:9' } : null,
+      weight: r.weight, uses: r.uses
+    }));
 }
 
 async function reloadReplies() {
@@ -165,16 +177,23 @@ async function reloadReplies() {
 }
 
 /* ---------- Fabrication des posts ---------- */
+// Types de contenu d'un post fabriqué : texte seul (carte colorée), image, vidéo YouTube, musique
+const kindOfContent = (c) => (c.media ? (c.media.type === 'spotify' || c.category === 'musique' ? 'music' : 'video') : c.image ? 'image' : 'text');
+const KIND_MIX = { text: 40, image: 28, video: 22, music: 10 };
+
 function chooseContent(author) {
   const mine = bank.filter((c) => author.interests.includes(c.category));
   let base = mine.length ? mine : bank;
   if (!base.length) return null;
-  // ~35 % des posts ont une image : on privilégie les contenus illustrés (dans les intérêts de l'auteur, sinon dans toute la banque)
-  if (Math.random() < 0.35) {
-    const withImg = base.filter((c) => c.image);
-    const anyImg = bank.filter((c) => c.image);
-    if (withImg.length) base = withImg; else if (anyImg.length) base = anyImg;
-  }
+  // On tire d'abord le TYPE de contenu (pondéré), puis on choisit dedans : dans les intérêts de l'auteur si possible, sinon dans toute la banque
+  // Le poids d'un type est réduit tant que la banque en contient peu (sinon les 5 mêmes vidéos reviendraient sans cesse)
+  const count = { text: 0, image: 0, video: 0, music: 0 };
+  for (const c of bank) count[kindOfContent(c)]++;
+  const kinds = Object.keys(KIND_MIX).filter((k) => count[k] > 0);
+  const want = weighted(kinds, (k) => KIND_MIX[k] * Math.min(1, count[k] / 15));
+  const inMine = base.filter((c) => kindOfContent(c) === want);
+  const inAll = bank.filter((c) => kindOfContent(c) === want);
+  if (inMine.length) base = inMine; else if (inAll.length) base = inAll;
   const fresh = base.filter((c) => !recent.includes(c.id));
   const c = weighted(fresh.length ? fresh : base, (x) => x.weight / (1 + x.uses * 0.15));
   recent.push(c.id);
@@ -214,7 +233,8 @@ async function createPost({ authorId, ts } = {}) {
   if (!c) return null;
   const body = decorate(fill(c.body));
   const at = Math.round(ts || Date.now());
-  const r = await db.one('INSERT INTO posts(user_id, body, image_url, created_at) VALUES($1,$2,$3,$4) RETURNING id', [author.id, body, c.image || null, at]);
+  const r = await db.one('INSERT INTO posts(user_id, body, image_url, media_type, media_id, media_aspect, created_at) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id',
+    [author.id, body, c.image || null, c.media ? c.media.type : null, c.media ? c.media.id : null, c.media ? c.media.aspect : null, at]);
   fakePostCount++;
   try { await seedEngagement(r.id, author, at); } catch (e) { log('engagement :', e.message); }
   return { id: r.id, authorId: author.id, ts: at };
@@ -369,18 +389,27 @@ function welcome(userId, name) {
     i === 0 ? rnd(20 * SEC, 60 * SEC) : rnd(90 * SEC, 200 * SEC)));
 }
 
-/* ---------- Santé des images ---------- */
+/* ---------- Santé des médias ---------- */
+async function probe(url, method) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 6000);
+  try { return (await fetch(url, { method, signal: ctl.signal })).status; } finally { clearTimeout(t); }
+}
+
 async function checkImages() {
   if (!ready || !CHECK_IMAGES || typeof fetch !== 'function') return;
-  const rows = await db.many('SELECT id, image_url FROM content_bank WHERE image_url IS NOT NULL AND active = TRUE ORDER BY checked_at ASC LIMIT 20');
+  const rows = await db.many('SELECT id, image_url, media_type, media_id FROM content_bank WHERE (image_url IS NOT NULL OR media_type = \'youtube\') AND active = TRUE ORDER BY COALESCE(checked_at, 0) ASC LIMIT 20');
   for (const r of rows) {
     let dead = false;
     try {
-      const ctl = new AbortController();
-      const t = setTimeout(() => ctl.abort(), 6000);
-      const res = await fetch(r.image_url, { method: 'HEAD', signal: ctl.signal });
-      clearTimeout(t);
-      dead = res.status === 404 || res.status === 410; // seuls ces codes = lien mort (certains sites refusent HEAD)
+      if (r.media_type === 'youtube') {
+        // oEmbed : 404 = supprimée, 401/403 = privée ou intégration interdite => inutilisable dans Rally
+        const st = await probe('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + r.media_id), 'GET');
+        dead = st === 404 || st === 401 || st === 403;
+      } else {
+        const st = await probe(r.image_url, 'HEAD');
+        dead = st === 404 || st === 410; // certains sites refusent HEAD : seuls ces codes = lien mort
+      }
     } catch (e) { /* réseau : on ne désactive pas sur une simple erreur */ }
     await db.query('UPDATE content_bank SET checked_at = $1, active = $2 WHERE id = $3', [Date.now(), !dead, r.id]);
   }

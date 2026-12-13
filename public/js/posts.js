@@ -28,9 +28,98 @@ document.addEventListener('DOMContentLoaded', async () => {
       '.post-content.pg4{background:linear-gradient(135deg,#4338CA,#86198F) !important}' +
       '.post-content.pg5{background:linear-gradient(135deg,#BE123C,#C2410C) !important}' +
       '.post-content.pg6{background:linear-gradient(135deg,#0F172A,#475569) !important}' +
-      '.post-content.pg7{background:linear-gradient(135deg,#7E22CE,#DB2777) !important}';
+      '.post-content.pg7{background:linear-gradient(135deg,#7E22CE,#DB2777) !important}' +
+      /* vidéos : le cadre s'adapte au format (16:9, vertical 9:16, carré...) sans dépasser 70 % de la hauteur de l'écran */
+      '.post-video{position:relative;--w:16;--h:9;width:min(100%,calc(70vh * var(--w) / var(--h)));aspect-ratio:var(--w) / var(--h);margin:0 auto;border-radius:14px;overflow:hidden;background:#111 center / cover no-repeat;cursor:pointer}' +
+      '.post-video .play-btn{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center}' +
+      '.post-video .play-btn::before{content:"";border-style:solid;border-width:11px 0 11px 18px;border-color:transparent transparent transparent #fff;margin-left:4px}' +
+      '.post-video .yt-badge{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px}' +
+      '.post-video.playing{background-image:none !important;cursor:default}' +
+      '.post-video.playing .play-btn,.post-video.playing .yt-badge{display:none}' +
+      '.post-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}' +
+      '.post-audio{display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;background:linear-gradient(135deg,#111827,#1F2937);color:#fff;cursor:pointer}' +
+      '.post-audio .audio-ico{flex:none;width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#E11D74,#7C3AED);display:flex;align-items:center;justify-content:center;font-size:22px}' +
+      '.post-audio .audio-txt{display:flex;flex-direction:column;gap:2px;min-width:0}' +
+      '.post-audio .audio-txt small{opacity:.7;font-size:12px}' +
+      '.post-audio.playing{padding:0;background:none;display:block;cursor:default}' +
+      '.post-audio.playing .audio-ico,.post-audio.playing .audio-txt{display:none}' +
+      '.post-audio iframe{display:block;width:100%;height:152px;border:0;border-radius:12px}';
     document.head.appendChild(st);
   }
+  const RATIOS = { '16:9': [16, 9], '9:16': [9, 16], '1:1': [1, 1], '4:5': [4, 5], '4:3': [4, 3], '21:9': [21, 9] };
+
+  // Vidéo YouTube / musique Spotify : on affiche d'abord une vignette légère, le lecteur ne se charge qu'au toucher
+  function buildMedia(box, p) {
+    const m = p.media;
+    if (!m || typeof m.id !== 'string') return false;
+    if (m.type === 'youtube' && /^[A-Za-z0-9_-]{11}$/.test(m.id)) {
+      const r = RATIOS[m.aspect] || RATIOS['16:9'];
+      const v = document.createElement('div');
+      v.className = 'post-video';
+      v.dataset.yt = m.id;
+      v.setAttribute('role', 'button');
+      v.setAttribute('aria-label', 'Lire la vidéo');
+      v.tabIndex = 0;
+      v.style.setProperty('--w', r[0]);
+      v.style.setProperty('--h', r[1]);
+      v.style.backgroundImage = 'url("https://i.ytimg.com/vi/' + m.id + '/hqdefault.jpg"), url("/images/demo/p' + ((Number(p.id) % 6) + 1) + '.svg")';
+      v.innerHTML = '<span class="play-btn"></span><span class="yt-badge">YouTube</span>';
+      box.appendChild(v);
+      return true;
+    }
+    if (m.type === 'spotify' && /^(track|album|playlist|episode|show)\/[A-Za-z0-9]{22}$/.test(m.id)) {
+      const a = document.createElement('div');
+      a.className = 'post-audio';
+      a.dataset.sp = m.id;
+      a.setAttribute('role', 'button');
+      a.setAttribute('aria-label', 'Écouter la musique');
+      a.tabIndex = 0;
+      a.innerHTML = '<span class="audio-ico">♫</span><span class="audio-txt"><strong>Écouter sur Spotify</strong><small>Touchez pour lancer le lecteur</small></span>';
+      box.appendChild(a);
+      return true;
+    }
+    return false;
+  }
+
+  let activePlayer = null; // un seul lecteur à la fois
+  function stopActive() {
+    if (!activePlayer) return;
+    const f = activePlayer.querySelector('iframe');
+    if (f) f.remove();
+    activePlayer.classList.remove('playing');
+    activePlayer = null;
+  }
+  function openPlayer(host, src, allow) {
+    stopActive();
+    const f = document.createElement('iframe');
+    f.src = src;
+    f.allow = allow;
+    f.allowFullscreen = true;
+    f.referrerPolicy = 'strict-origin-when-cross-origin'; // exigé par YouTube
+    f.title = 'Lecteur';
+    host.classList.add('playing');
+    host.appendChild(f);
+    activePlayer = host;
+  }
+  function activate(e) {
+    const v = e.target.closest('.post-video:not(.playing)');
+    if (v && /^[A-Za-z0-9_-]{11}$/.test(v.dataset.yt || '')) {
+      e.preventDefault();
+      openPlayer(v, 'https://www.youtube-nocookie.com/embed/' + v.dataset.yt + '?autoplay=1&rel=0&playsinline=1', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+      return;
+    }
+    const a = e.target.closest('.post-audio:not(.playing)');
+    if (a && /^(track|album|playlist|episode|show)\/[A-Za-z0-9]{22}$/.test(a.dataset.sp || '')) {
+      e.preventDefault();
+      openPlayer(a, 'https://open.spotify.com/embed/' + a.dataset.sp + '?utm_source=generator', 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture');
+    }
+  }
+  document.addEventListener('click', activate);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') activate(e); });
+  // changer d'onglet coupe le son
+  document.addEventListener('click', (e) => { if (e.target.closest('.nav-item')) stopActive(); });
+  window.RallyStopMedia = stopActive;
+
   const isShort = (t) => t.length <= 90 && t.indexOf('\n') === -1;
   function makeCard(contentEl, seed, len) {
     contentEl.classList.add('post-card', 'pg' + (Number(seed) % 8));
@@ -66,7 +155,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         '<button class="action-btn" data-action="comment" aria-label="Commentaires">' + BUBBLE + '<span class="comment-count">' + p.comments + '</span></button>' +
         (p.author.id === me.id ? '<button class="action-btn" data-action="delete" aria-label="Supprimer">' + TRASH + '</button>' : '') +
       '</div>';
-    if (!p.image && isShort(p.body)) makeCard(el.querySelector('.post-content'), p.id, p.body.length);
+    if (!p.body) el.querySelector('.post-content').remove();            // post "lien seul" : pas de zone de texte vide
+    else if (!p.image && !p.media && isShort(p.body)) makeCard(el.querySelector('.post-content'), p.id, p.body.length);
 
     // Image du post : posée via le DOM (jamais en texte brut) + image locale de secours si le lien est mort
     const url = typeof p.image === 'string' && /^https:\/\/[^\s'"()<>\\]+$/.test(p.image) ? p.image : null;
@@ -79,7 +169,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       img.setAttribute('aria-label', 'Image de la publication');
       img.style.backgroundImage = 'url("' + url + '"), url("/images/demo/p' + ((Number(p.id) % 6) + 1) + '.svg")';
       media.appendChild(img);
-    } else {
+    } else if (!buildMedia(media, p)) {
       media.remove();
     }
     return el;

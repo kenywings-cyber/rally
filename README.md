@@ -40,6 +40,7 @@ Railway > service Rally > **Deployments > View logs**. Les erreurs sont écrites
 `sim.js` + `sim-data.js` : 40 faux comptes (`users.is_fake`), une banque de contenus (`content_bank`) et de réponses (`reply_bank`).
 Fil infini (les posts sont créés **et sauvegardés** quand on scrolle), nouveaux posts toutes les 2 à 15 min, likes/commentaires,
 réactions aux vrais posts, réponses en messagerie, messages de bienvenue.
+- Vidéos YouTube (formats 16:9, vertical 9:16, carré…) et musique Spotify : lecteur chargé seulement au toucher. Un utilisateur peut aussi coller un lien YouTube/Spotify dans son post.
 - Gonfler la banque : voir `data/README.md` (fichier `data/content.json`, importé au démarrage).
 - Tout couper : `SIM_ENABLED=false`. Tout supprimer : `node scripts/purge-fake.js`.
 
